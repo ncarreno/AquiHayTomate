@@ -1,0 +1,10 @@
+{
+    "name": "Aquí Hay Tomate",
+    "short_name": "Tomate",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#1c1210",
+    "theme_color": "#1c1210",
+    "lang": "es",
+    "icons": []
+}
