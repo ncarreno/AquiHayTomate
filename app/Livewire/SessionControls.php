@@ -38,14 +38,14 @@ class SessionControls extends Component
     {
         $playSession->hide();
         $this->dispatch('play-session-updated');
-        $this->js("document.title = 'Notas'");
+        $this->js("window.__gameTitle = document.title; document.title = 'Notas'");
     }
 
     public function reveal(PlaySession $playSession): void
     {
         $playSession->reveal();
         $this->dispatch('play-session-updated');
-        $this->js("document.title = 'Cartas de Tomate'");
+        $this->js('document.title = window.__gameTitle || document.title');
     }
 
     public function render(PlaySession $playSession): View

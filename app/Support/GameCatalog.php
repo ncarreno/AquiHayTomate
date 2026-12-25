@@ -60,7 +60,8 @@ class GameCatalog
                 'label' => 'Cartas',
                 'games' => [
                     $this->available('cartas-de-tomate', 'Cartas de Tomate', 'Sacad cartas por mazo e intensidad. Se puede saltar, suavizar o parar cualquiera.', 'games.cards'),
-                    $this->upcoming('verdad-o-reto', 'Verdad o reto', 'Verdad íntima o reto físico, con salto libre.'),
+                    $this->available('verdad-o-reto', 'Verdad o reto', 'Verdad íntima o reto físico, con salto libre.', 'games.truth-or-dare'),
+                    $this->available('yo-nunca', 'Yo nunca', 'Revelaciones por turnos; quien dice yo sí elige mini-reto, sorbo o beso.', 'games.never-have-i-ever'),
                     $this->upcoming('elige-tu-carta', 'Elige tu carta', 'Tres cartas boca abajo; elegís una sin ver el texto.'),
                 ],
             ],
@@ -68,16 +69,16 @@ class GameCatalog
                 'slug' => 'azar',
                 'label' => 'Azar',
                 'games' => [
-                    $this->upcoming('dados-de-tomate', 'Dados de Tomate', 'Acción, zona y duración.'),
-                    $this->upcoming('ruleta-de-deseos', 'Ruleta de deseos', 'Sectores que la pareja acuerda en esa sesión.'),
+                    $this->available('dados-de-tomate', 'Dados de Tomate', 'Acción, zona y duración.', 'games.dice'),
+                    $this->available('ruleta-de-deseos', 'Ruleta de deseos', 'Sectores que la pareja acuerda en esa sesión.', 'games.roulette'),
                 ],
             ],
             [
                 'slug' => 'tiempo',
                 'label' => 'Tiempo',
                 'games' => [
-                    $this->upcoming('cuenta-atras', 'Cuenta atrás', 'Caricias durante unos minutos, con un límite acordado.'),
-                    $this->upcoming('semaforo', 'Semáforo', 'Verde sigue, amarillo baja el ritmo, rojo para.'),
+                    $this->available('cuenta-atras', 'Cuenta atrás', 'Caricias durante unos minutos, con un límite acordado.', 'games.countdown'),
+                    $this->available('semaforo', 'Semáforo', 'Verde sigue, amarillo baja el ritmo, rojo para.', 'games.traffic-light'),
                 ],
             ],
             [

@@ -6,6 +6,7 @@ use App\Enums\PlayMode;
 use App\Models\Game;
 use App\Models\GameDeck;
 use App\Models\Prompt;
+use App\Support\BlockOneCatalog;
 use App\Support\TomatoCardCatalog;
 use Illuminate\Database\Seeder;
 
@@ -61,6 +62,45 @@ class GameCatalogSeeder extends Seeder
                 }
             }
         }
+
+        $blockOne = app(BlockOneCatalog::class);
+
+        foreach ($blockOne->games() as $gameCatalog) {
+            $blockGame = Game::query()->where('slug', $gameCatalog['slug'])->firstOrFail();
+
+            foreach ($gameCatalog['decks'] as $deckData) {
+                $deck = GameDeck::query()->updateOrCreate(
+                    [
+                        'game_id' => $blockGame->id,
+                        'slug' => $deckData['slug'],
+                    ],
+                    [
+                        'name' => $deckData['name'],
+                        'description' => $deckData['description'],
+                        'is_active' => true,
+                        'sort_order' => $deckData['sort_order'],
+                    ],
+                );
+
+                foreach ($gameCatalog['prompts'][$deckData['slug']] as $intensity => $prompts) {
+                    foreach ($prompts as $index => $prompt) {
+                        Prompt::query()->updateOrCreate(
+                            [
+                                'game_id' => $blockGame->id,
+                                'game_deck_id' => $deck->id,
+                                'intensity' => $intensity,
+                                'sort_order' => $index + 1,
+                            ],
+                            [
+                                'body' => $prompt['body'],
+                                'limit_tags' => $prompt['limit_tags'],
+                                'is_active' => true,
+                            ],
+                        );
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -90,9 +130,21 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 20,
                 'material' => null,
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
+                'route_name' => 'games.truth-or-dare',
+                'is_available' => true,
                 'sort_order' => 2,
+            ],
+            [
+                'slug' => 'yo-nunca',
+                'name' => 'Yo nunca',
+                'category' => 'cartas',
+                'description' => 'Revelaciones por turnos; quien dice yo sí elige mini-reto, sorbo o beso.',
+                'duration_minutes' => 20,
+                'material' => null,
+                'supported_modes' => $modes,
+                'route_name' => 'games.never-have-i-ever',
+                'is_available' => true,
+                'sort_order' => 3,
             ],
             [
                 'slug' => 'elige-tu-carta',
@@ -104,7 +156,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 3,
+                'sort_order' => 4,
             ],
             [
                 'slug' => 'dados-de-tomate',
@@ -114,9 +166,9 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 15,
                 'material' => 'dados',
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
-                'sort_order' => 4,
+                'route_name' => 'games.dice',
+                'is_available' => true,
+                'sort_order' => 5,
             ],
             [
                 'slug' => 'ruleta-de-deseos',
@@ -126,9 +178,9 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 15,
                 'material' => null,
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
-                'sort_order' => 5,
+                'route_name' => 'games.roulette',
+                'is_available' => true,
+                'sort_order' => 6,
             ],
             [
                 'slug' => 'cuenta-atras',
@@ -138,9 +190,9 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 10,
                 'material' => null,
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
-                'sort_order' => 6,
+                'route_name' => 'games.countdown',
+                'is_available' => true,
+                'sort_order' => 7,
             ],
             [
                 'slug' => 'semaforo',
@@ -150,9 +202,9 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 10,
                 'material' => null,
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
-                'sort_order' => 7,
+                'route_name' => 'games.traffic-light',
+                'is_available' => true,
+                'sort_order' => 8,
             ],
             [
                 'slug' => 'ojos-vendados',
@@ -164,7 +216,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 8,
+                'sort_order' => 9,
             ],
             [
                 'slug' => 'masaje-guiado',
@@ -176,7 +228,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 9,
+                'sort_order' => 10,
             ],
             [
                 'slug' => 'cambio-de-roles',
@@ -188,7 +240,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 10,
+                'sort_order' => 11,
             ],
             [
                 'slug' => 'ordenes-suaves',
@@ -200,7 +252,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 11,
+                'sort_order' => 12,
             ],
             [
                 'slug' => 'preguntas-que-acercan',
@@ -212,7 +264,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 12,
+                'sort_order' => 13,
             ],
             [
                 'slug' => 'cita-en-casa',
@@ -224,7 +276,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 13,
+                'sort_order' => 14,
             ],
             [
                 'slug' => 'sala-con-codigo',
@@ -236,7 +288,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => [PlayMode::TwoDevices->value],
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 14,
+                'sort_order' => 15,
             ],
             [
                 'slug' => 'retos-secretos',
@@ -248,7 +300,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => [PlayMode::TwoDevices->value],
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 15,
+                'sort_order' => 16,
             ],
         ];
     }
