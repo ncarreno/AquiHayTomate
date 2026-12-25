@@ -50,6 +50,12 @@ class DeckEngine
 
     public const PAIRED_READING_SLUG = 'lectura-a-dos';
 
+    public const SECRET_CHALLENGES_SLUG = 'retos-secretos';
+
+    public const SEALED_MESSAGE_SLUG = 'mensaje-sellado';
+
+    public const ACCOMPANIED_CALL_SLUG = 'videollamada-acompanada';
+
     public function gameBySlug(string $slug): ?Game
     {
         return Game::query()->where('slug', $slug)->first();

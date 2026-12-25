@@ -54,7 +54,8 @@ class LobbyTest extends TestCase
             ->assertSee('melon')
             ->assertSee('Cartas de Tomate')
             ->assertSee(route('games.cards'), false)
-            ->assertSee('Las salas con código llegarán más adelante');
+            ->assertSee(route('rooms.lobby'), false)
+            ->assertSee('Cread una sala o uníos con el código');
     }
 
     public function test_expired_pass_cannot_open_the_lobby(): void

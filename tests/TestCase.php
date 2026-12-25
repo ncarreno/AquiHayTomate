@@ -37,4 +37,16 @@ abstract class TestCase extends BaseTestCase
             config('game.play_session_key') => $payload,
         ]);
     }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    protected function becomeDevice(string $token, AccessPass $pass, array $overrides = []): void
+    {
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+        $this->confirmAge();
+        $this->withCookie(config('game.cookie_name'), $token);
+        $this->startPlaySession($pass, $overrides);
+    }
 }

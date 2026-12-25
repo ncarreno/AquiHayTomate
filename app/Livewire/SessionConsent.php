@@ -107,7 +107,11 @@ class SessionConsent extends Component
             'mode' => $validated['mode'],
         ]);
 
-        return $this->redirect(route('lobby'), navigate: false);
+        $destination = $validated['mode'] === PlayMode::TwoDevices->value
+            ? route('rooms.lobby')
+            : route('lobby');
+
+        return $this->redirect($destination, navigate: false);
     }
 
     public function render(): View

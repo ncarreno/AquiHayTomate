@@ -40,7 +40,6 @@ class BlockOneLobbyTest extends TestCase
             ->assertSee('No disponible');
 
         $this->assertTrue(Game::query()->where('slug', 'elige-tu-carta')->where('is_available', false)->exists());
-        $this->assertTrue(Game::query()->where('slug', 'sala-con-codigo')->where('is_available', false)->exists());
     }
 
     public function test_closing_the_session_after_roulette_leaves_no_played_prompts_or_sectors(): void

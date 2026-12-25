@@ -74,6 +74,30 @@ class ConsentTest extends TestCase
         $this->assertFalse(Schema::hasTable('played_prompts'));
     }
 
+    public function test_two_devices_consent_opens_the_room_lobby(): void
+    {
+        $token = 'consent-two-devices-token-abcdefghijklmnopq';
+        AccessPass::factory()->withPlainToken($token)->create();
+
+        $this->confirmAge();
+
+        $limits = [];
+        foreach (array_keys(config('game.limits')) as $key) {
+            $limits[$key] = LimitChoice::Yes->value;
+        }
+
+        Livewire::withCookies([config('game.cookie_name') => $token])
+            ->test(SessionConsent::class)
+            ->set('limits', $limits)
+            ->set('maxIntensity', CardIntensity::Suave->value)
+            ->set('safeword', 'mango')
+            ->set('mode', PlayMode::TwoDevices->value)
+            ->set('adultsConsent', true)
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('rooms.lobby'));
+    }
+
     public function test_consent_requires_a_safeword_and_adult_agreement(): void
     {
         $token = 'consent-invalid-token-abcdefghijklmnopqrstuvw03';

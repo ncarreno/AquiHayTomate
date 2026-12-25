@@ -19,7 +19,7 @@ enum PlayMode: string
     {
         return match ($this) {
             self::Shared => 'Jugáis juntos en este dispositivo.',
-            self::TwoDevices => 'Cada uno en su móvil. Las salas con código llegarán más adelante; mientras tanto podéis seguir en este dispositivo.',
+            self::TwoDevices => 'Cada uno en su móvil. Podéis crear una sala o uniros con un código.',
         };
     }
 }
