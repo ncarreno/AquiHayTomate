@@ -13,7 +13,7 @@ class EnsureAgeVerified
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->routeIs('age-gate.*') || $request->is('up')) {
+        if ($this->isPublicAsset($request) || $request->routeIs('age-gate.*', 'legal.*') || $request->is('up')) {
             return $next($request);
         }
 
@@ -26,5 +26,22 @@ class EnsureAgeVerified
         }
 
         return redirect()->guest(route('age-gate.show'));
+    }
+
+    private function isPublicAsset(Request $request): bool
+    {
+        return $request->is(
+            'sw.js',
+            'manifest.webmanifest',
+            'robots.txt',
+            'favicon.ico',
+            'favicon.svg',
+            'icons/*',
+            'build/*',
+            'pagos/verotel/postback',
+            'manifest.webmanifest',
+            'sw.js',
+            'robots.txt',
+        );
     }
 }

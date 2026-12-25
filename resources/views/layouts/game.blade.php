@@ -4,13 +4,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="theme-color" content="#1c1210">
-        <meta name="robots" content="noindex,nofollow">
+        <meta name="robots" content="noindex,nofollow,noarchive">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="apple-mobile-web-app-capable" content="yes">
 
         <title>{{ app(\App\Support\PlaySession::class)->isDiscrete() ? 'Notas' : ($title ?? config('app.name')) }}</title>
 
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])

@@ -1,10 +1,33 @@
 {
+    "id": "/",
     "name": "Aquí Hay Tomate",
     "short_name": "Tomate",
+    "description": "Juegos de intimidad para parejas adultas.",
     "start_url": "/",
+    "scope": "/",
     "display": "standalone",
+    "orientation": "portrait",
     "background_color": "#1c1210",
     "theme_color": "#1c1210",
     "lang": "es",
-    "icons": []
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
 }

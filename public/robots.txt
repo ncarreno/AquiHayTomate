@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Disallow: /jugar
+Disallow: /pago
+Disallow: /pase
+Disallow: /interno
+Disallow: /pagos
+Disallow: /edad
