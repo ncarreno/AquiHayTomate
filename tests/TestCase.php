@@ -2,6 +2,8 @@
 
 namespace Tests;
 
+use App\Models\AccessPass;
+use App\Support\PlaySession;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -20,5 +22,19 @@ abstract class TestCase extends BaseTestCase
         ]);
 
         return $this;
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    protected function startPlaySession(AccessPass $pass, array $overrides = []): void
+    {
+        $payload = array_merge(app(PlaySession::class)->defaultPayload(), $overrides, [
+            'pass_id' => $pass->id,
+        ]);
+
+        $this->withSession([
+            config('game.play_session_key') => $payload,
+        ]);
     }
 }

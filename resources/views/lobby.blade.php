@@ -5,20 +5,82 @@
 @section('content')
     <p class="text-sm uppercase tracking-[0.2em] text-tomato">Pase activo</p>
     <h1 class="mt-3 text-3xl font-semibold">Elegid un juego</h1>
-    <p class="mt-3 text-cream/70">
+    <p class="mt-3 text-lg font-medium">{{ $pass->remainingLabel() }}</p>
+    <p class="mt-1 text-sm text-cream/70">
         Caduca el {{ $pass->expires_at->format('d/m/Y H:i') }}.
     </p>
 
-    @if (session('resume_url'))
+    @if ($resumeUrl)
         <div class="mt-5 rounded-2xl border border-cream/10 bg-white/5 p-4 text-sm">
-            <p class="font-medium">Guarda este enlace para reabrir el pase en otro momento:</p>
-            <p class="mt-2 break-all text-cream/70">{{ session('resume_url') }}</p>
+            <p class="font-medium">Guarda este enlace para reabrir el pase mientras siga activo:</p>
+            <p class="mt-2 break-all text-cream/70">{{ $resumeUrl }}</p>
         </div>
     @endif
 
-    <a href="{{ route('games.cards') }}" class="mt-8 rounded-3xl border border-cream/10 bg-white/5 p-5">
-        <p class="text-sm text-tomato">Primer juego</p>
-        <h2 class="mt-1 text-2xl font-semibold">Cartas de Tomate</h2>
-        <p class="mt-2 text-sm text-cream/70">Sacad cartas por intensidad: suave, medio o intenso. Se puede saltar cualquiera.</p>
-    </a>
+    @if (! $sessionReady)
+        <div class="mt-8 rounded-3xl border border-tomato/40 bg-tomato/10 p-5">
+            <h2 class="text-xl font-semibold">Antes de jugar</h2>
+            <p class="mt-2 text-sm text-cream/75">
+                Acordad límites, intensidad máxima y una palabra de seguridad. El consentimiento va antes de cada sesión.
+            </p>
+            <a href="{{ route('session.consent') }}" class="mt-5 inline-flex rounded-full bg-tomato px-5 py-3 font-semibold text-white">
+                Preparar la sesión
+            </a>
+        </div>
+    @else
+        <div class="mt-6 rounded-2xl border border-cream/10 bg-white/5 p-4 text-sm">
+            <p>
+                Palabra de seguridad:
+                <span class="font-semibold">{{ $playSession->safeword($pass) }}</span>
+            </p>
+            <p class="mt-1 text-cream/70">
+                Intensidad máxima: {{ $playSession->maxIntensity($pass)?->label() }}
+                · {{ $playSession->mode($pass)?->label() }}
+            </p>
+            @if ($playSession->mode($pass) === \App\Enums\PlayMode::TwoDevices)
+                <p class="mt-2 text-cream/70">
+                    El modo de dos móviles está preparado. Las salas con código llegarán más adelante; mientras tanto podéis jugar en este dispositivo.
+                </p>
+            @endif
+            <div class="mt-4 flex flex-wrap gap-3">
+                <a href="{{ route('session.consent') }}" class="text-cream/70 underline-offset-4 hover:underline">Cambiar consentimiento</a>
+                <form method="POST" action="{{ route('session.destroy') }}">
+                    @csrf
+                    <button type="submit" class="text-cream/70 underline-offset-4 hover:underline">Cerrar sesión</button>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    <div class="mt-8 flex flex-col gap-8">
+        @foreach ($categories as $category)
+            <section>
+                <h2 class="text-sm uppercase tracking-[0.2em] text-tomato">{{ $category['label'] }}</h2>
+                <div class="mt-3 flex flex-col gap-3">
+                    @foreach ($category['games'] as $game)
+                        @if ($game['available'] && $sessionReady)
+                            <a href="{{ route($game['route']) }}" class="rounded-3xl border border-cream/10 bg-white/5 p-5">
+                                <h3 class="text-xl font-semibold">{{ $game['name'] }}</h3>
+                                <p class="mt-2 text-sm text-cream/70">{{ $game['description'] }}</p>
+                            </a>
+                        @elseif ($game['available'])
+                            <div class="rounded-3xl border border-cream/10 bg-white/5 p-5 opacity-70">
+                                <h3 class="text-xl font-semibold">{{ $game['name'] }}</h3>
+                                <p class="mt-2 text-sm text-cream/70">{{ $game['description'] }}</p>
+                                <p class="mt-3 text-xs uppercase tracking-[0.16em] text-cream/50">Completad el consentimiento para jugar</p>
+                            </div>
+                        @else
+                            <div class="rounded-3xl border border-cream/10 bg-white/5 p-5 opacity-60">
+                                <div class="flex items-start justify-between gap-3">
+                                    <h3 class="text-xl font-semibold">{{ $game['name'] }}</h3>
+                                    <span class="rounded-full border border-cream/15 px-2 py-1 text-[11px] uppercase tracking-[0.14em] text-cream/50">No disponible</span>
+                                </div>
+                                <p class="mt-2 text-sm text-cream/70">{{ $game['description'] }}</p>
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
+            </section>
+        @endforeach
+    </div>
 @endsection

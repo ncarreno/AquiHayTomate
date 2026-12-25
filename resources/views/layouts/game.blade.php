@@ -6,7 +6,7 @@
         <meta name="theme-color" content="#1c1210">
         <meta name="robots" content="noindex,nofollow">
 
-        <title>{{ $title ?? config('app.name') }}</title>
+        <title>{{ app(\App\Support\PlaySession::class)->isDiscrete() ? 'Notas' : ($title ?? config('app.name')) }}</title>
 
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
@@ -17,15 +17,20 @@
     </head>
     <body class="min-h-screen bg-ink text-cream antialiased">
         <div class="mx-auto flex min-h-screen w-full max-w-lg flex-col px-5 py-6">
-            <header class="mb-8 flex items-center justify-between gap-4">
-                <a href="{{ route('lobby') }}" class="flex items-center gap-2 text-sm font-semibold tracking-wide">
-                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-tomato text-base">●</span>
-                    {{ config('app.name') }}
-                </a>
-                <span class="rounded-full border border-cream/15 px-3 py-1 text-xs text-cream/70">+18</span>
-            </header>
+            @unless (request()->routeIs('games.*'))
+                <header class="mb-8 flex items-center justify-between gap-4">
+                    <a href="{{ route('lobby') }}" class="flex items-center gap-2 text-sm font-semibold tracking-wide">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-tomato text-base">●</span>
+                        {{ config('app.name') }}
+                    </a>
+                    <span class="rounded-full border border-cream/15 px-3 py-1 text-xs text-cream/70">+18</span>
+                </header>
+            @endunless
 
             <main class="flex flex-1 flex-col">
+                @if (request()->routeIs('games.*'))
+                    <livewire:session-controls />
+                @endif
                 {{ $slot }}
             </main>
         </div>

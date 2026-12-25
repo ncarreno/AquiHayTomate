@@ -23,7 +23,7 @@ class CardGameTest extends TestCase
 
     public function test_starting_a_level_shows_the_first_card(): void
     {
-        $token = $this->actingWithPass();
+        [$token] = $this->actingReadyToPlay();
         $card = Card::factory()->intensity(CardIntensity::Suave)->create([
             'body' => 'Miraros a los ojos durante un minuto.',
         ]);
@@ -39,7 +39,7 @@ class CardGameTest extends TestCase
 
     public function test_skipping_a_card_advances_the_deck(): void
     {
-        $token = $this->actingWithPass();
+        [$token] = $this->actingReadyToPlay();
         $first = Card::factory()->intensity(CardIntensity::Medio)->create([
             'body' => 'Primera carta de prueba.',
             'sort_order' => 1,
@@ -67,7 +67,7 @@ class CardGameTest extends TestCase
 
     public function test_completing_the_last_card_finishes_the_game(): void
     {
-        $token = $this->actingWithPass();
+        [$token] = $this->actingReadyToPlay();
         Card::factory()->intensity(CardIntensity::Intenso)->create([
             'body' => 'Última carta de prueba.',
         ]);
@@ -82,11 +82,17 @@ class CardGameTest extends TestCase
             ->assertSee('Se acabaron las cartas');
     }
 
-    private function actingWithPass(): string
+    /**
+     * @return array{0: string, 1: AccessPass}
+     */
+    private function actingReadyToPlay(): array
     {
         $token = 'card-game-token-abcdefghijklmnopqrstuvwxyz0123';
-        AccessPass::factory()->withPlainToken($token)->create();
+        $pass = AccessPass::factory()->withPlainToken($token)->create();
+        $this->startPlaySession($pass, [
+            'max_intensity' => CardIntensity::Intenso->value,
+        ]);
 
-        return $token;
+        return [$token, $pass];
     }
 }
