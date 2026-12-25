@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\CardIntensity;
+use App\Enums\LimitChoice;
+use App\Models\Game;
+use App\Models\GameDeck;
+use App\Models\Prompt;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+class DeckEngine
+{
+    public const TOMATO_CARDS_SLUG = 'cartas-de-tomate';
+
+    public function gameBySlug(string $slug): ?Game
+    {
+        return Game::query()->where('slug', $slug)->first();
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function shuffledPromptIds(
+        Game $game,
+        CardIntensity $level,
+        PlaySession $playSession,
+        ?GameDeck $deck = null,
+    ): array {
+        $maximum = $playSession->maxIntensity();
+
+        if ($maximum === null || ! $level->isAllowedBy($maximum)) {
+            return [];
+        }
+
+        return $this->playablePrompts($game, $playSession, $deck)
+            ->filter(fn (Prompt $prompt): bool => $prompt->intensity === $level)
+            ->shuffle()
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->values()
+            ->all();
+    }
+
+    public function promptIsPlayable(Prompt $prompt, PlaySession $playSession): bool
+    {
+        $maximum = $playSession->maxIntensity();
+
+        if ($maximum === null || ! $prompt->is_active || ! $prompt->intensity->isAllowedBy($maximum)) {
+            return false;
+        }
+
+        return $this->respectsLimits($prompt, $playSession);
+    }
+
+    /**
+     * @param  list<int>  $excludedIds
+     */
+    public function findSofterPrompt(
+        Game $game,
+        Prompt $current,
+        PlaySession $playSession,
+        array $excludedIds = [],
+        ?GameDeck $deck = null,
+    ): ?Prompt {
+        $candidates = $this->playablePrompts($game, $playSession, $deck)
+            ->filter(function (Prompt $prompt) use ($current, $excludedIds): bool {
+                return $prompt->intensity->rank() < $current->intensity->rank()
+                    && ! in_array($prompt->id, $excludedIds, true);
+            });
+
+        if ($candidates->isEmpty()) {
+            return null;
+        }
+
+        $softestRank = $candidates->max(fn (Prompt $prompt): int => $prompt->intensity->rank());
+
+        return $candidates
+            ->filter(fn (Prompt $prompt): bool => $prompt->intensity->rank() === $softestRank)
+            ->shuffle()
+            ->first();
+    }
+
+    /**
+     * @return Collection<int, Prompt>
+     */
+    public function playablePrompts(Game $game, PlaySession $playSession, ?GameDeck $deck = null): Collection
+    {
+        $maximum = $playSession->maxIntensity();
+
+        if ($maximum === null) {
+            return collect();
+        }
+
+        $allowedIntensities = array_map(
+            fn (CardIntensity $intensity): string => $intensity->value,
+            CardIntensity::upTo($maximum),
+        );
+
+        return Prompt::query()
+            ->whereBelongsTo($game)
+            ->active()
+            ->whereIn('intensity', $allowedIntensities)
+            ->whereHas('deck', function (Builder $query) use ($deck): void {
+                $query->active();
+
+                if ($deck !== null) {
+                    $query->whereKey($deck->id);
+                }
+            })
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (Prompt $prompt): bool => $this->respectsLimits($prompt, $playSession))
+            ->values();
+    }
+
+    private function respectsLimits(Prompt $prompt, PlaySession $playSession): bool
+    {
+        $limits = $playSession->limits();
+        $tags = $prompt->limit_tags ?? [];
+
+        foreach ($tags as $tag) {
+            if (! is_string($tag)) {
+                continue;
+            }
+
+            if (($limits[$tag] ?? LimitChoice::Maybe->value) === LimitChoice::No->value) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}

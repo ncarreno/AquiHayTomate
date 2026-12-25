@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Game;
+
 class GameCatalog
 {
     /**
@@ -9,12 +11,55 @@ class GameCatalog
      */
     public function categories(): array
     {
+        $games = Game::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        if ($games->isEmpty()) {
+            return $this->fallbackCategories();
+        }
+
+        $grouped = $games->groupBy('category');
+        $categories = [];
+
+        foreach (config('game.categories', []) as $slug => $label) {
+            $items = $grouped->get($slug, collect());
+
+            if ($items->isEmpty()) {
+                continue;
+            }
+
+            $categories[] = [
+                'slug' => $slug,
+                'label' => $label,
+                'games' => $items
+                    ->map(fn (Game $game): array => [
+                        'slug' => $game->slug,
+                        'name' => $game->name,
+                        'description' => $game->description,
+                        'available' => $game->is_available && is_string($game->route_name) && $game->route_name !== '',
+                        'route' => $game->is_available ? $game->route_name : null,
+                    ])
+                    ->values()
+                    ->all(),
+            ];
+        }
+
+        return $categories;
+    }
+
+    /**
+     * @return list<array{slug: string, label: string, games: list<array{slug: string, name: string, description: string, available: bool, route: string|null}>}>
+     */
+    private function fallbackCategories(): array
+    {
         return [
             [
                 'slug' => 'cartas',
                 'label' => 'Cartas',
                 'games' => [
-                    $this->available('cartas-de-tomate', 'Cartas de Tomate', 'Sacad cartas por intensidad. Se puede saltar cualquiera.', 'games.cards'),
+                    $this->available('cartas-de-tomate', 'Cartas de Tomate', 'Sacad cartas por intensidad. Se puede saltar, suavizar o parar cualquiera.', 'games.cards'),
                     $this->upcoming('verdad-o-reto', 'Verdad o reto', 'Verdad íntima o reto físico, con salto libre.'),
                     $this->upcoming('elige-tu-carta', 'Elige tu carta', 'Tres cartas boca abajo; elegís una sin ver el texto.'),
                 ],

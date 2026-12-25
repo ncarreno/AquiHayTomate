@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
-use App\Enums\CardIntensity;
-use App\Models\Card;
+use App\Models\Game;
+use App\Models\GameDeck;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Card>
+ * @extends Factory<GameDeck>
  */
-class CardFactory extends Factory
+class GameDeckFactory extends Factory
 {
     /**
      * @return array<string, mixed>
@@ -17,18 +17,13 @@ class CardFactory extends Factory
     public function definition(): array
     {
         return [
-            'intensity' => CardIntensity::Suave,
-            'body' => fake()->sentence(),
-            'sort_order' => 0,
+            'game_id' => Game::factory(),
+            'slug' => 'clasico',
+            'name' => 'Clásico',
+            'description' => 'Mazo base del juego.',
             'is_active' => true,
+            'sort_order' => 1,
         ];
-    }
-
-    public function intensity(CardIntensity $intensity): static
-    {
-        return $this->state(fn (array $attributes): array => [
-            'intensity' => $intensity,
-        ]);
     }
 
     public function inactive(): static

@@ -3,17 +3,18 @@
 namespace App\Models;
 
 use App\Enums\CardIntensity;
-use Database\Factories\CardFactory;
+use Database\Factories\PromptFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['intensity', 'body', 'sort_order', 'is_active'])]
-class Card extends Model
+#[Fillable(['game_id', 'game_deck_id', 'intensity', 'body', 'limit_tags', 'sort_order', 'is_active'])]
+class Prompt extends Model
 {
-    /** @use HasFactory<CardFactory> */
+    /** @use HasFactory<PromptFactory> */
     use HasFactory;
 
     /**
@@ -23,14 +24,25 @@ class Card extends Model
     {
         return [
             'intensity' => CardIntensity::class,
+            'limit_tags' => 'array',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];
     }
 
+    public function game(): BelongsTo
+    {
+        return $this->belongsTo(Game::class);
+    }
+
+    public function deck(): BelongsTo
+    {
+        return $this->belongsTo(GameDeck::class, 'game_deck_id');
+    }
+
     /**
-     * @param  Builder<Card>  $query
-     * @return Builder<Card>
+     * @param  Builder<Prompt>  $query
+     * @return Builder<Prompt>
      */
     #[Scope]
     protected function active(Builder $query): Builder
@@ -39,8 +51,8 @@ class Card extends Model
     }
 
     /**
-     * @param  Builder<Card>  $query
-     * @return Builder<Card>
+     * @param  Builder<Prompt>  $query
+     * @return Builder<Prompt>
      */
     #[Scope]
     protected function intensity(Builder $query, CardIntensity $intensity): Builder

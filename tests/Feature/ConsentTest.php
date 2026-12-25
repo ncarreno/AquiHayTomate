@@ -71,6 +71,7 @@ class ConsentTest extends TestCase
         $this->assertSame(LimitChoice::No->value, $session['limits']['venda']);
         $this->assertFalse(Schema::hasTable('play_sessions'));
         $this->assertFalse(Schema::hasTable('played_cards'));
+        $this->assertFalse(Schema::hasTable('played_prompts'));
     }
 
     public function test_consent_requires_a_safeword_and_adult_agreement(): void
@@ -107,6 +108,8 @@ class ConsentTest extends TestCase
 
         $this->assertNull(session(config('game.play_session_key')));
         $this->assertFalse(Schema::hasTable('fantasies'));
-        $this->assertDatabaseCount('cards', 0);
+        $this->assertFalse(Schema::hasTable('played_prompts'));
+        $this->assertFalse(Schema::hasTable('cards'));
+        $this->assertDatabaseCount('prompts', 0);
     }
 }
