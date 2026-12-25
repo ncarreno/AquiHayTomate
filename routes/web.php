@@ -1,13 +1,20 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\GameController as AdminGameController;
+use App\Http\Controllers\Admin\GameDeckController as AdminGameDeckController;
+use App\Http\Controllers\Admin\PromptController as AdminPromptController;
 use App\Http\Controllers\AgeGateController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CheckoutReturnController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LobbyController;
 use App\Http\Controllers\PassResumeController;
 use App\Http\Controllers\PlaySessionController;
+use App\Http\Controllers\VerotelPostbackController;
 use App\Http\Middleware\EnsureActivePass;
+use App\Http\Middleware\EnsureAdminAuthenticated;
 use App\Http\Middleware\EnsureAgeVerified;
 use App\Http\Middleware\EnsurePlaySession;
 use App\Http\Middleware\EnsureRoomMembership;
@@ -37,25 +44,74 @@ use App\Livewire\TruthOrDareGame;
 use App\Livewire\YesListGame;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/manifest.webmanifest', function () {
+    return response((string) file_get_contents(public_path('manifest.webmanifest')), 200, [
+        'Content-Type' => 'application/manifest+json',
+    ]);
+})->name('pwa.manifest');
+Route::get('/sw.js', function () {
+    return response((string) file_get_contents(public_path('sw.js')), 200, [
+        'Content-Type' => 'application/javascript',
+        'Service-Worker-Allowed' => '/',
+    ]);
+})->name('pwa.service-worker');
+Route::get('/robots.txt', function () {
+    return response((string) file_get_contents(public_path('robots.txt')), 200, [
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+})->name('robots');
+
 Route::get('/edad', [AgeGateController::class, 'show'])->name('age-gate.show');
 Route::post('/edad', [AgeGateController::class, 'store'])
-    ->middleware('throttle:10,1')
+    ->middleware('throttle:age-gate')
     ->name('age-gate.store');
 Route::get('/solo-adultos', [AgeGateController::class, 'leave'])->name('age-gate.leave');
+
+Route::get('/pagos/verotel/postback', VerotelPostbackController::class)
+    ->middleware('throttle:verotel-postback')
+    ->name('payments.verotel.postback');
 
 Route::middleware(EnsureAgeVerified::class)->group(function (): void {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/aviso-legal', [LegalController::class, 'notice'])->name('legal.notice');
     Route::get('/privacidad', [LegalController::class, 'privacy'])->name('legal.privacy');
+    Route::get('/cookies', [LegalController::class, 'cookies'])->name('legal.cookies');
+    Route::get('/condiciones', [LegalController::class, 'terms'])->name('legal.terms');
 
     Route::get('/pago', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/pago', [CheckoutController::class, 'store'])
-        ->middleware('throttle:8,1')
+        ->middleware('throttle:checkout')
         ->name('checkout.store');
+    Route::get('/pago/exito', [CheckoutReturnController::class, 'success'])->name('checkout.success');
+    Route::get('/pago/rechazado', [CheckoutReturnController::class, 'decline'])->name('checkout.decline');
 
     Route::get('/pase/{token}', PassResumeController::class)
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:pass-resume')
         ->name('passes.resume');
+
+    Route::prefix('interno')->name('admin.')->group(function (): void {
+        Route::get('/entrar', [AdminAuthController::class, 'create'])->name('login');
+        Route::post('/entrar', [AdminAuthController::class, 'store'])
+            ->middleware('throttle:admin-login')
+            ->name('login.store');
+        Route::post('/salir', [AdminAuthController::class, 'destroy'])->name('logout');
+
+        Route::middleware(EnsureAdminAuthenticated::class)->group(function (): void {
+            Route::get('/', [AdminGameController::class, 'index'])->name('games.index');
+            Route::get('/juegos/{game}', [AdminGameController::class, 'edit'])->name('games.edit');
+            Route::put('/juegos/{game}', [AdminGameController::class, 'update'])->name('games.update');
+
+            Route::get('/juegos/{game}/mazos/nuevo', [AdminGameDeckController::class, 'create'])->name('decks.create');
+            Route::post('/juegos/{game}/mazos', [AdminGameDeckController::class, 'store'])->name('decks.store');
+            Route::get('/juegos/{game}/mazos/{deck}', [AdminGameDeckController::class, 'edit'])->name('decks.edit');
+            Route::put('/juegos/{game}/mazos/{deck}', [AdminGameDeckController::class, 'update'])->name('decks.update');
+
+            Route::get('/juegos/{game}/mazos/{deck}/cartas/nueva', [AdminPromptController::class, 'create'])->name('prompts.create');
+            Route::post('/juegos/{game}/mazos/{deck}/cartas', [AdminPromptController::class, 'store'])->name('prompts.store');
+            Route::get('/juegos/{game}/mazos/{deck}/cartas/{prompt}', [AdminPromptController::class, 'edit'])->name('prompts.edit');
+            Route::put('/juegos/{game}/mazos/{deck}/cartas/{prompt}', [AdminPromptController::class, 'update'])->name('prompts.update');
+        });
+    });
 
     Route::middleware(EnsureActivePass::class)->group(function (): void {
         Route::get('/jugar', LobbyController::class)->name('lobby');

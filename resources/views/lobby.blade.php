@@ -17,6 +17,15 @@
         </div>
     @endif
 
+    <button
+        type="button"
+        data-vibrate-toggle
+        class="mt-5 self-start rounded-full border border-cream/20 px-4 py-2 text-sm"
+        aria-pressed="false"
+    >
+        Vibración desactivada
+    </button>
+
     @if (! $sessionReady)
         <div class="mt-8 rounded-3xl border border-tomato/40 bg-tomato/10 p-5">
             <h2 class="text-xl font-semibold">Antes de jugar</h2>

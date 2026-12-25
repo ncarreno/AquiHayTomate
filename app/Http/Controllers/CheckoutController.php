@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Actions\ActivateAccessPass;
 use App\Contracts\PaymentGateway;
+use App\Models\PendingCheckout;
 use App\Support\PassCookie;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function show(Request $request, PassCookie $passCookie): View|RedirectResponse
+    public function show(Request $request, PassCookie $passCookie, PaymentGateway $paymentGateway): View|RedirectResponse
     {
         if ($passCookie->current($request) !== null) {
             return redirect()->route('lobby');
@@ -20,7 +22,9 @@ class CheckoutController extends Controller
         return view('checkout', [
             'priceEuros' => number_format(((int) config('game.pass_price_cents')) / 100, 2, ',', ''),
             'hours' => (int) config('game.pass_hours'),
-            'usesFakePayments' => config('payments.driver') === 'fake' && ! app()->isProduction(),
+            'usesFakePayments' => $paymentGateway->driver() === 'fake' && $paymentGateway->isReady(),
+            'paymentsReady' => $paymentGateway->isReady(),
+            'paymentDriver' => $paymentGateway->driver(),
         ]);
     }
 
@@ -37,6 +41,24 @@ class CheckoutController extends Controller
             'email.email' => 'Introduce un email válido o déjalo en blanco.',
             'accept_terms.accepted' => 'Debes aceptar las condiciones para continuar.',
         ]);
+
+        if (! $paymentGateway->isReady()) {
+            return back()
+                ->withInput()
+                ->withErrors(['payment' => 'El cobro real aún no está configurado.']);
+        }
+
+        if (! $paymentGateway->chargesImmediately()) {
+            $checkout = PendingCheckout::query()->create([
+                'reference' => (string) Str::uuid(),
+                'email' => $validated['email'] ?? null,
+                'amount_cents' => (int) config('game.pass_price_cents'),
+                'currency' => (string) config('game.pass_currency'),
+                'status' => PendingCheckout::STATUS_PENDING,
+            ]);
+
+            return redirect()->away($paymentGateway->checkoutRedirectUrl($checkout));
+        }
 
         $result = $paymentGateway->charge(
             (int) config('game.pass_price_cents'),

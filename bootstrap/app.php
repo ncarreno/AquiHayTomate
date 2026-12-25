@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureAgeVerified;
+use App\Http\Middleware\PreventSearchIndexing;
+use App\Support\SensitiveLogRedactor;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,10 +19,24 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('age-gate.show'));
         $middleware->web(append: [
             EnsureAgeVerified::class,
+            PreventSearchIndexing::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->context(function (Throwable $e, array $context): array {
+            if (! app()->bound('request')) {
+                return [];
+            }
+
+            $request = request();
+            $redactor = app(SensitiveLogRedactor::class);
+
+            return [
+                'url' => $redactor->redact($request->fullUrl()),
+            ];
+        });
     })->create();

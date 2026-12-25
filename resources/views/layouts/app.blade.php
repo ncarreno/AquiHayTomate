@@ -6,11 +6,14 @@
         <meta name="theme-color" content="#1c1210">
         <meta name="robots" content="noindex,nofollow">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="mobile-web-app-capable" content="yes">
 
         <title>@yield('title', config('app.name'))</title>
 
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -33,6 +36,8 @@
             <footer class="mt-10 flex flex-wrap gap-x-4 gap-y-2 text-xs text-cream/50">
                 <a href="{{ route('legal.notice') }}" class="underline-offset-4 hover:underline">Aviso legal</a>
                 <a href="{{ route('legal.privacy') }}" class="underline-offset-4 hover:underline">Privacidad</a>
+                <a href="{{ route('legal.cookies') }}" class="underline-offset-4 hover:underline">Cookies</a>
+                <a href="{{ route('legal.terms') }}" class="underline-offset-4 hover:underline">Condiciones</a>
                 <span>Solo para adultos.</span>
             </footer>
         </div>
