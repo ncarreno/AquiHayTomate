@@ -42,6 +42,14 @@ class DeckEngine
 
     public const HOME_DATE_SLUG = 'cita-en-casa';
 
+    public const ROLE_SWAP_SLUG = 'cambio-de-roles';
+
+    public const SOFT_ORDERS_SLUG = 'ordenes-suaves';
+
+    public const SHORT_SCENES_SLUG = 'escenas-cortas';
+
+    public const PAIRED_READING_SLUG = 'lectura-a-dos';
+
     public function gameBySlug(string $slug): ?Game
     {
         return Game::query()->where('slug', $slug)->first();

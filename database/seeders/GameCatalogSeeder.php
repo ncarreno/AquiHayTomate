@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\GameDeck;
 use App\Models\Prompt;
 use App\Support\BlockOneCatalog;
+use App\Support\BlockThreeCatalog;
 use App\Support\BlockTwoCatalog;
 use App\Support\TomatoCardCatalog;
 use Illuminate\Database\Seeder;
@@ -66,6 +67,7 @@ class GameCatalogSeeder extends Seeder
 
         $this->seedCatalog(app(BlockOneCatalog::class)->games());
         $this->seedCatalog(app(BlockTwoCatalog::class)->games());
+        $this->seedCatalog(app(BlockThreeCatalog::class)->games());
     }
 
     /**
@@ -294,8 +296,8 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 20,
                 'material' => null,
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
+                'route_name' => 'games.role-swap',
+                'is_available' => true,
                 'sort_order' => 15,
             ],
             [
@@ -306,9 +308,33 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 20,
                 'material' => null,
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
+                'route_name' => 'games.soft-orders',
+                'is_available' => true,
                 'sort_order' => 16,
+            ],
+            [
+                'slug' => 'escenas-cortas',
+                'name' => 'Escenas cortas',
+                'category' => 'roles',
+                'description' => 'Guiones originales de 5 a 10 minutos entre adultos que consienten.',
+                'duration_minutes' => 10,
+                'material' => null,
+                'supported_modes' => $modes,
+                'route_name' => 'games.short-scenes',
+                'is_available' => true,
+                'sort_order' => 17,
+            ],
+            [
+                'slug' => 'lectura-a-dos',
+                'name' => 'Lectura a dos',
+                'category' => 'roles',
+                'description' => 'Fragmentos eróticos originales para leer y acompañar.',
+                'duration_minutes' => 15,
+                'material' => null,
+                'supported_modes' => $modes,
+                'route_name' => 'games.paired-reading',
+                'is_available' => true,
+                'sort_order' => 18,
             ],
             [
                 'slug' => 'preguntas-que-acercan',
@@ -320,7 +346,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 17,
+                'sort_order' => 19,
             ],
             [
                 'slug' => 'lista-de-sies',
@@ -332,7 +358,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => 'games.yes-list',
                 'is_available' => true,
-                'sort_order' => 18,
+                'sort_order' => 20,
             ],
             [
                 'slug' => 'cita-en-casa',
@@ -344,7 +370,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => 'games.home-date',
                 'is_available' => true,
-                'sort_order' => 19,
+                'sort_order' => 21,
             ],
             [
                 'slug' => 'sala-con-codigo',
@@ -356,7 +382,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => [PlayMode::TwoDevices->value],
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 20,
+                'sort_order' => 22,
             ],
             [
                 'slug' => 'retos-secretos',
@@ -368,7 +394,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => [PlayMode::TwoDevices->value],
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 21,
+                'sort_order' => 23,
             ],
         ];
     }
