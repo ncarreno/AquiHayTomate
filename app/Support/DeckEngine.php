@@ -26,6 +26,22 @@ class DeckEngine
 
     public const TRAFFIC_LIGHT_SLUG = 'semaforo';
 
+    public const BLINDFOLD_SLUG = 'ojos-vendados';
+
+    public const BODY_MAP_SLUG = 'mapa-del-cuerpo';
+
+    public const FIND_THE_SPOT_SLUG = 'encuentra-el-punto';
+
+    public const NO_HANDS_SLUG = 'sin-manos';
+
+    public const GUIDED_MASSAGE_SLUG = 'masaje-guiado';
+
+    public const FANTASY_BOX_SLUG = 'caja-de-fantasias';
+
+    public const YES_LIST_SLUG = 'lista-de-sies';
+
+    public const HOME_DATE_SLUG = 'cita-en-casa';
+
     public function gameBySlug(string $slug): ?Game
     {
         return Game::query()->where('slug', $slug)->first();
