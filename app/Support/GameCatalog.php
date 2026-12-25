@@ -59,7 +59,7 @@ class GameCatalog
                 'slug' => 'cartas',
                 'label' => 'Cartas',
                 'games' => [
-                    $this->available('cartas-de-tomate', 'Cartas de Tomate', 'Sacad cartas por intensidad. Se puede saltar, suavizar o parar cualquiera.', 'games.cards'),
+                    $this->available('cartas-de-tomate', 'Cartas de Tomate', 'Sacad cartas por mazo e intensidad. Se puede saltar, suavizar o parar cualquiera.', 'games.cards'),
                     $this->upcoming('verdad-o-reto', 'Verdad o reto', 'Verdad íntima o reto físico, con salto libre.'),
                     $this->upcoming('elige-tu-carta', 'Elige tu carta', 'Tres cartas boca abajo; elegís una sin ver el texto.'),
                 ],

@@ -39,7 +39,7 @@ class GameFactory extends Factory
             'slug' => 'cartas-de-tomate',
             'name' => 'Cartas de Tomate',
             'category' => 'cartas',
-            'description' => 'Sacad cartas por intensidad. Se puede saltar, suavizar o parar cualquiera.',
+            'description' => 'Sacad cartas por mazo e intensidad. Se puede saltar, suavizar o parar cualquiera.',
             'duration_minutes' => 20,
             'route_name' => 'games.cards',
             'is_available' => true,

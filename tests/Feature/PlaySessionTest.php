@@ -28,6 +28,7 @@ class PlaySessionTest extends TestCase
 
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
+            ->call('chooseDeck', 'clasico')
             ->call('start', CardIntensity::Suave->value)
             ->assertSee($prompt->body);
 
@@ -99,6 +100,7 @@ class PlaySessionTest extends TestCase
             ->assertDontSee('Palabra de seguridad')
             ->assertDontSee('limon')
             ->assertDontSee($prompt->body)
+            ->assertDontSee('Elegid un mazo')
             ->assertDontSee('Elegid la intensidad');
     }
 
@@ -137,6 +139,7 @@ class PlaySessionTest extends TestCase
 
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
+            ->call('chooseDeck', 'clasico')
             ->assertSee('Suave')
             ->assertDontSee('Intenso')
             ->call('start', CardIntensity::Intenso->value)

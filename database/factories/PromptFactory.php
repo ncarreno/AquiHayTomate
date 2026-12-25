@@ -78,7 +78,7 @@ class PromptFactory extends Factory
             [
                 'name' => 'Cartas de Tomate',
                 'category' => 'cartas',
-                'description' => 'Sacad cartas por intensidad. Se puede saltar, suavizar o parar cualquiera.',
+                'description' => 'Sacad cartas por mazo e intensidad. Se puede saltar, suavizar o parar cualquiera.',
                 'duration_minutes' => 20,
                 'material' => null,
                 'supported_modes' => [PlayMode::Shared->value, PlayMode::TwoDevices->value],

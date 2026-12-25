@@ -6,6 +6,7 @@ use App\Enums\CardIntensity;
 use App\Enums\LimitChoice;
 use App\Models\AccessPass;
 use App\Models\Game;
+use App\Models\GameDeck;
 use App\Models\Prompt;
 use App\Support\DeckEngine;
 use App\Support\PlaySession;
@@ -66,5 +67,36 @@ class DeckEngineTest extends TestCase
         );
 
         $this->assertSame([$allowed->id], $ids);
+    }
+
+    public function test_shuffled_deck_can_be_limited_to_one_game_deck(): void
+    {
+        $pass = AccessPass::factory()->create();
+        $this->startPlaySession($pass, [
+            'max_intensity' => CardIntensity::Suave->value,
+        ]);
+
+        $classic = Prompt::factory()->intensity(CardIntensity::Suave)->create();
+        $thematicDeck = GameDeck::factory()->create([
+            'game_id' => $classic->game_id,
+            'slug' => 'previos',
+            'name' => 'Previos',
+            'sort_order' => 2,
+        ]);
+        $thematic = Prompt::factory()->intensity(CardIntensity::Suave)->create([
+            'game_id' => $classic->game_id,
+            'game_deck_id' => $thematicDeck->id,
+        ]);
+        $game = Game::query()->where('slug', 'cartas-de-tomate')->firstOrFail();
+
+        $ids = app(DeckEngine::class)->shuffledPromptIds(
+            $game,
+            CardIntensity::Suave,
+            app(PlaySession::class),
+            $thematicDeck,
+        );
+
+        $this->assertSame([$thematic->id], $ids);
+        $this->assertNotContains($classic->id, $ids);
     }
 }

@@ -19,6 +19,28 @@ class DeckEngine
         return Game::query()->where('slug', $slug)->first();
     }
 
+    public function activeDeckBySlug(Game $game, string $slug): ?GameDeck
+    {
+        return GameDeck::query()
+            ->whereBelongsTo($game)
+            ->active()
+            ->where('slug', $slug)
+            ->first();
+    }
+
+    /**
+     * @return Collection<int, GameDeck>
+     */
+    public function activeDecks(Game $game): Collection
+    {
+        return GameDeck::query()
+            ->whereBelongsTo($game)
+            ->active()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+    }
+
     /**
      * @return list<int>
      */
