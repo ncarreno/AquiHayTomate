@@ -6,7 +6,7 @@ use App\Enums\CardIntensity;
 use App\Livewire\CardGame;
 use App\Livewire\SessionControls;
 use App\Models\AccessPass;
-use App\Models\Card;
+use App\Models\Prompt;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -19,7 +19,7 @@ class PlaySessionTest extends TestCase
     {
         $token = 'pause-pass-token-abcdefghijklmnopqrstuvwxyz123';
         $pass = AccessPass::factory()->withPlainToken($token)->create();
-        $card = Card::factory()->intensity(CardIntensity::Suave)->create([
+        $prompt = Prompt::factory()->intensity(CardIntensity::Suave)->create([
             'body' => 'Carta visible solo mientras no hay pausa.',
         ]);
 
@@ -29,7 +29,7 @@ class PlaySessionTest extends TestCase
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
             ->call('start', CardIntensity::Suave->value)
-            ->assertSee($card->body);
+            ->assertSee($prompt->body);
 
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(SessionControls::class)
@@ -43,7 +43,7 @@ class PlaySessionTest extends TestCase
 
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
-            ->assertDontSee($card->body)
+            ->assertDontSee($prompt->body)
             ->assertSee('La partida está en pausa.');
     }
 
@@ -51,7 +51,7 @@ class PlaySessionTest extends TestCase
     {
         $token = 'hide-pass-token-abcdefghijklmnopqrstuvwxyz1234';
         $pass = AccessPass::factory()->withPlainToken($token)->create();
-        Card::factory()->intensity(CardIntensity::Suave)->create([
+        Prompt::factory()->intensity(CardIntensity::Suave)->create([
             'body' => 'Carta que no debe verse en modo discreto.',
         ]);
 
@@ -78,7 +78,7 @@ class PlaySessionTest extends TestCase
     {
         $token = 'discrete-html-token-abcdefghijklmnopqrstuvwxy';
         $pass = AccessPass::factory()->withPlainToken($token)->create();
-        $card = Card::factory()->intensity(CardIntensity::Suave)->create([
+        $prompt = Prompt::factory()->intensity(CardIntensity::Suave)->create([
             'body' => 'Texto de carta que no debe quedar en el HTML discreto.',
         ]);
 
@@ -98,7 +98,7 @@ class PlaySessionTest extends TestCase
             ->assertDontSee('Cartas de Tomate')
             ->assertDontSee('Palabra de seguridad')
             ->assertDontSee('limon')
-            ->assertDontSee($card->body)
+            ->assertDontSee($prompt->body)
             ->assertDontSee('Elegid la intensidad');
     }
 
@@ -123,10 +123,10 @@ class PlaySessionTest extends TestCase
     {
         $token = 'max-intensity-token-abcdefghijklmnopqrstuvwxy';
         $pass = AccessPass::factory()->withPlainToken($token)->create();
-        Card::factory()->intensity(CardIntensity::Suave)->create([
+        Prompt::factory()->intensity(CardIntensity::Suave)->create([
             'body' => 'Carta suave permitida.',
         ]);
-        Card::factory()->intensity(CardIntensity::Intenso)->create([
+        Prompt::factory()->intensity(CardIntensity::Intenso)->create([
             'body' => 'Carta intensa bloqueada.',
         ]);
 

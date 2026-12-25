@@ -24,4 +24,14 @@ return [
         'distancia' => 'Juego a distancia',
     ],
 
+    'categories' => [
+        'cartas' => 'Cartas',
+        'azar' => 'Azar',
+        'tiempo' => 'Tiempo',
+        'sentidos' => 'Sentidos',
+        'roles' => 'Roles',
+        'conexion' => 'Conexión',
+        'a-distancia' => 'A distancia',
+    ],
+
 ];

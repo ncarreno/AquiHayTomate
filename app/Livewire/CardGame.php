@@ -4,7 +4,8 @@ namespace App\Livewire;
 
 use App\Enums\CardIntensity;
 use App\Models\AccessPass;
-use App\Models\Card;
+use App\Models\Prompt;
+use App\Support\DeckEngine;
 use App\Support\PassCookie;
 use App\Support\PlaySession;
 use Illuminate\Contracts\View\View;
@@ -19,10 +20,13 @@ class CardGame extends Component
 {
     public ?string $intensity = null;
 
-    public ?int $currentCardId = null;
+    public ?int $currentPromptId = null;
 
     /** @var list<int> */
     public array $remainingIds = [];
+
+    /** @var list<int> */
+    public array $seenIds = [];
 
     public int $completedCount = 0;
 
@@ -49,7 +53,7 @@ class CardGame extends Component
         // Re-render so pause and discrete mode hide the current card.
     }
 
-    public function start(string $intensity, PlaySession $playSession): void
+    public function start(string $intensity, PlaySession $playSession, DeckEngine $deckEngine): void
     {
         if ($this->sessionBlocksPlay($playSession)) {
             return;
@@ -57,33 +61,28 @@ class CardGame extends Component
 
         $level = CardIntensity::tryFrom($intensity);
         $maximum = $playSession->maxIntensity();
+        $game = $deckEngine->gameBySlug(DeckEngine::TOMATO_CARDS_SLUG);
 
-        if ($level === null || $maximum === null || ! $level->isAllowedBy($maximum)) {
+        if ($level === null || $maximum === null || ! $level->isAllowedBy($maximum) || $game === null) {
             return;
         }
 
-        $ids = Card::query()
-            ->active()
-            ->intensity($level)
-            ->inRandomOrder()
-            ->pluck('id')
-            ->map(fn (mixed $id): int => (int) $id)
-            ->values()
-            ->all();
+        $ids = $deckEngine->shuffledPromptIds($game, $level, $playSession);
 
         $this->intensity = $level->value;
         $this->remainingIds = $ids;
+        $this->seenIds = [];
         $this->completedCount = 0;
         $this->skippedCount = 0;
         $this->finished = $ids === [];
-        $this->currentCardId = null;
+        $this->currentPromptId = null;
 
         $this->draw();
     }
 
     public function complete(PlaySession $playSession): void
     {
-        if ($this->sessionBlocksPlay($playSession) || $this->currentCardId === null) {
+        if ($this->sessionBlocksPlay($playSession) || $this->currentPromptId === null) {
             return;
         }
 
@@ -93,7 +92,7 @@ class CardGame extends Component
 
     public function skip(PlaySession $playSession): void
     {
-        if ($this->sessionBlocksPlay($playSession) || $this->currentCardId === null) {
+        if ($this->sessionBlocksPlay($playSession) || $this->currentPromptId === null) {
             return;
         }
 
@@ -101,32 +100,58 @@ class CardGame extends Component
         $this->draw();
     }
 
-    public function resetGame(): void
+    public function soften(PlaySession $playSession, DeckEngine $deckEngine): void
     {
-        $this->reset(['intensity', 'currentCardId', 'remainingIds', 'completedCount', 'skippedCount', 'finished']);
+        if ($this->sessionBlocksPlay($playSession) || $this->currentPromptId === null) {
+            return;
+        }
+
+        $current = $this->currentPrompt();
+        $game = $deckEngine->gameBySlug(DeckEngine::TOMATO_CARDS_SLUG);
+
+        if ($current === null || $game === null) {
+            return;
+        }
+
+        $softer = $deckEngine->findSofterPrompt($game, $current, $playSession, $this->seenIds);
+
+        if ($softer === null) {
+            return;
+        }
+
+        $this->currentPromptId = $softer->id;
+        $this->seenIds[] = $softer->id;
+        $this->finished = false;
     }
 
-    public function currentCard(): ?Card
+    public function resetGame(): void
     {
-        if ($this->currentCardId === null) {
+        $this->reset(['intensity', 'currentPromptId', 'remainingIds', 'seenIds', 'completedCount', 'skippedCount', 'finished']);
+    }
+
+    public function currentPrompt(): ?Prompt
+    {
+        if ($this->currentPromptId === null) {
             return null;
         }
 
-        return Card::query()->find($this->currentCardId);
+        return Prompt::query()->find($this->currentPromptId);
     }
 
     public function render(PlaySession $playSession): View
     {
         $maximum = $playSession->maxIntensity() ?? CardIntensity::Suave;
         $blocked = $this->sessionBlocksPlay($playSession);
+        $prompt = $blocked ? null : $this->currentPrompt();
 
         return view('livewire.card-game', [
-            'card' => $blocked ? null : $this->currentCard(),
+            'prompt' => $prompt,
             'levels' => CardIntensity::upTo($maximum),
-            'remainingCount' => count($this->remainingIds) + ($this->currentCardId === null ? 0 : 1),
+            'remainingCount' => count($this->remainingIds) + ($this->currentPromptId === null ? 0 : 1),
             'paused' => $playSession->isPaused(),
             'discrete' => $playSession->isDiscrete(),
             'sessionBlocked' => $blocked,
+            'canSoften' => $prompt !== null && $prompt->intensity !== CardIntensity::Suave,
         ]);
     }
 
@@ -135,13 +160,14 @@ class CardGame extends Component
         $nextId = array_shift($this->remainingIds);
 
         if ($nextId === null) {
-            $this->currentCardId = null;
+            $this->currentPromptId = null;
             $this->finished = true;
 
             return;
         }
 
-        $this->currentCardId = $nextId;
+        $this->currentPromptId = $nextId;
+        $this->seenIds[] = $nextId;
         $this->finished = false;
     }
 

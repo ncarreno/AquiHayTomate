@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Enums\CardIntensity;
 use App\Livewire\CardGame;
 use App\Models\AccessPass;
-use App\Models\Card;
+use App\Models\Prompt;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -24,7 +24,7 @@ class CardGameTest extends TestCase
     public function test_starting_a_level_shows_the_first_card(): void
     {
         [$token] = $this->actingReadyToPlay();
-        $card = Card::factory()->intensity(CardIntensity::Suave)->create([
+        $prompt = Prompt::factory()->intensity(CardIntensity::Suave)->create([
             'body' => 'Miraros a los ojos durante un minuto.',
         ]);
 
@@ -33,18 +33,18 @@ class CardGameTest extends TestCase
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
             ->call('start', CardIntensity::Suave->value)
-            ->assertSee($card->body)
-            ->assertSet('currentCardId', $card->id);
+            ->assertSee($prompt->body)
+            ->assertSet('currentPromptId', $prompt->id);
     }
 
     public function test_skipping_a_card_advances_the_deck(): void
     {
         [$token] = $this->actingReadyToPlay();
-        $first = Card::factory()->intensity(CardIntensity::Medio)->create([
+        $first = Prompt::factory()->intensity(CardIntensity::Medio)->create([
             'body' => 'Primera carta de prueba.',
             'sort_order' => 1,
         ]);
-        $second = Card::factory()->intensity(CardIntensity::Medio)->create([
+        $second = Prompt::factory()->intensity(CardIntensity::Medio)->create([
             'body' => 'Segunda carta de prueba.',
             'sort_order' => 2,
         ]);
@@ -55,20 +55,42 @@ class CardGameTest extends TestCase
             ->test(CardGame::class)
             ->call('start', CardIntensity::Medio->value);
 
-        $firstShownId = $component->get('currentCardId');
+        $firstShownId = $component->get('currentPromptId');
 
         $component
             ->call('skip')
             ->assertSet('skippedCount', 1)
-            ->assertNotSet('currentCardId', $firstShownId);
+            ->assertNotSet('currentPromptId', $firstShownId);
 
         $this->assertContains($firstShownId, [$first->id, $second->id]);
+    }
+
+    public function test_softening_a_card_shows_a_lower_intensity_prompt(): void
+    {
+        [$token] = $this->actingReadyToPlay();
+        Prompt::factory()->intensity(CardIntensity::Medio)->create([
+            'body' => 'Carta media que se puede suavizar.',
+        ]);
+        $softer = Prompt::factory()->intensity(CardIntensity::Suave)->create([
+            'body' => 'Carta suave de recambio.',
+        ]);
+
+        $this->confirmAge();
+
+        Livewire::withCookies([config('game.cookie_name') => $token])
+            ->test(CardGame::class)
+            ->call('start', CardIntensity::Medio->value)
+            ->assertSee('Suavizar')
+            ->call('soften')
+            ->assertSee($softer->body)
+            ->assertSet('currentPromptId', $softer->id)
+            ->assertDontSee('Suavizar');
     }
 
     public function test_completing_the_last_card_finishes_the_game(): void
     {
         [$token] = $this->actingReadyToPlay();
-        Card::factory()->intensity(CardIntensity::Intenso)->create([
+        Prompt::factory()->intensity(CardIntensity::Intenso)->create([
             'body' => 'Última carta de prueba.',
         ]);
 

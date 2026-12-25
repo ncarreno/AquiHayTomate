@@ -6,7 +6,7 @@
     @elseif ($intensity === null)
         <p class="text-sm uppercase tracking-[0.2em] text-tomato">Cartas de Tomate</p>
         <h1 class="mt-3 text-3xl font-semibold">Elegid la intensidad</h1>
-        <p class="mt-3 text-cream/70">Cualquiera puede saltar una carta. El consentimiento manda.</p>
+        <p class="mt-3 text-cream/70">Cualquiera puede saltar, suavizar o parar una carta. El consentimiento manda.</p>
 
         <div class="mt-8 flex flex-col gap-3">
             @foreach ($levels as $level)
@@ -38,7 +38,7 @@
 
         <article class="mt-6 flex min-h-72 flex-col justify-center rounded-[2rem] bg-cream px-6 py-8 text-ink shadow-xl">
             <p class="text-sm uppercase tracking-[0.2em] text-tomato-dark">Carta</p>
-            <p class="mt-4 text-2xl font-semibold leading-snug">{{ $card?->body }}</p>
+            <p class="mt-4 text-2xl font-semibold leading-snug">{{ $prompt?->body }}</p>
         </article>
 
         <div class="mt-6 grid grid-cols-2 gap-3">
@@ -49,5 +49,10 @@
                 Hecha
             </button>
         </div>
+        @if ($canSoften)
+            <button type="button" wire:click="soften" class="mt-3 rounded-full border border-cream/20 px-4 py-3 font-semibold">
+                Suavizar
+            </button>
+        @endif
     @endif
 </div>
