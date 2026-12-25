@@ -42,6 +42,7 @@ class GameEngineTest extends TestCase
 
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
+            ->call('chooseDeck', 'clasico')
             ->assertSee('Suave')
             ->assertDontSee('Intenso')
             ->call('start', CardIntensity::Intenso->value)
@@ -77,6 +78,7 @@ class GameEngineTest extends TestCase
 
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
+            ->call('chooseDeck', 'clasico')
             ->call('start', CardIntensity::Suave->value)
             ->assertSee($allowed->body)
             ->assertDontSee('Carta con venda que no debe salir.')
@@ -107,6 +109,7 @@ class GameEngineTest extends TestCase
 
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
+            ->call('chooseDeck', 'clasico')
             ->call('start', CardIntensity::Suave->value)
             ->assertSee($prompt->body)
             ->assertSet('currentPromptId', $prompt->id);
@@ -127,6 +130,7 @@ class GameEngineTest extends TestCase
 
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
+            ->call('chooseDeck', 'clasico')
             ->call('start', CardIntensity::Medio->value)
             ->call('complete')
             ->assertSet('finished', true)
@@ -149,6 +153,7 @@ class GameEngineTest extends TestCase
 
         Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CardGame::class)
+            ->call('chooseDeck', 'clasico')
             ->call('start', CardIntensity::Suave->value)
             ->call('complete');
 
