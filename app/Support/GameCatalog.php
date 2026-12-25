@@ -97,8 +97,10 @@ class GameCatalog
                 'slug' => 'roles',
                 'label' => 'Roles',
                 'games' => [
-                    $this->upcoming('cambio-de-roles', 'Cambio de roles', 'Quien suele llevar la iniciativa la cede.'),
-                    $this->upcoming('ordenes-suaves', 'Órdenes suaves', 'Líder y quien sigue, con palabra de seguridad.'),
+                    $this->available('cambio-de-roles', 'Cambio de roles', 'Quien suele llevar la iniciativa la cede.', 'games.role-swap'),
+                    $this->available('ordenes-suaves', 'Órdenes suaves', 'Líder y quien sigue, con palabra de seguridad.', 'games.soft-orders'),
+                    $this->available('escenas-cortas', 'Escenas cortas', 'Guiones originales de 5 a 10 minutos entre adultos que consienten.', 'games.short-scenes'),
+                    $this->available('lectura-a-dos', 'Lectura a dos', 'Fragmentos eróticos originales para leer y acompañar.', 'games.paired-reading'),
                 ],
             ],
             [
