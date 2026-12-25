@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\GameDeck;
 use App\Models\Prompt;
 use App\Support\BlockOneCatalog;
+use App\Support\BlockTwoCatalog;
 use App\Support\TomatoCardCatalog;
 use Illuminate\Database\Seeder;
 
@@ -63,9 +64,16 @@ class GameCatalogSeeder extends Seeder
             }
         }
 
-        $blockOne = app(BlockOneCatalog::class);
+        $this->seedCatalog(app(BlockOneCatalog::class)->games());
+        $this->seedCatalog(app(BlockTwoCatalog::class)->games());
+    }
 
-        foreach ($blockOne->games() as $gameCatalog) {
+    /**
+     * @param  list<array{slug: string, decks: list<array{slug: string, name: string, description: string, sort_order: int}>, prompts: array<string, array<string, list<array{body: string, limit_tags: list<string>}>>>}>  $games
+     */
+    private function seedCatalog(array $games): void
+    {
+        foreach ($games as $gameCatalog) {
             $blockGame = Game::query()->where('slug', $gameCatalog['slug'])->firstOrFail();
 
             foreach ($gameCatalog['decks'] as $deckData) {
@@ -159,6 +167,18 @@ class GameCatalogSeeder extends Seeder
                 'sort_order' => 4,
             ],
             [
+                'slug' => 'caja-de-fantasias',
+                'name' => 'Caja de fantasías',
+                'category' => 'cartas',
+                'description' => 'Cada uno escribe en el momento; solo se juega lo que ambos aceptan. El texto no se guarda.',
+                'duration_minutes' => 20,
+                'material' => null,
+                'supported_modes' => $modes,
+                'route_name' => 'games.fantasy-box',
+                'is_available' => true,
+                'sort_order' => 5,
+            ],
+            [
                 'slug' => 'dados-de-tomate',
                 'name' => 'Dados de Tomate',
                 'category' => 'azar',
@@ -168,7 +188,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => 'games.dice',
                 'is_available' => true,
-                'sort_order' => 5,
+                'sort_order' => 6,
             ],
             [
                 'slug' => 'ruleta-de-deseos',
@@ -180,7 +200,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => 'games.roulette',
                 'is_available' => true,
-                'sort_order' => 6,
+                'sort_order' => 7,
             ],
             [
                 'slug' => 'cuenta-atras',
@@ -192,7 +212,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => 'games.countdown',
                 'is_available' => true,
-                'sort_order' => 7,
+                'sort_order' => 8,
             ],
             [
                 'slug' => 'semaforo',
@@ -204,7 +224,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => 'games.traffic-light',
                 'is_available' => true,
-                'sort_order' => 8,
+                'sort_order' => 9,
             ],
             [
                 'slug' => 'ojos-vendados',
@@ -214,9 +234,45 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 20,
                 'material' => 'venda',
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
-                'sort_order' => 9,
+                'route_name' => 'games.blindfold',
+                'is_available' => true,
+                'sort_order' => 10,
+            ],
+            [
+                'slug' => 'mapa-del-cuerpo',
+                'name' => 'Mapa del cuerpo',
+                'category' => 'sentidos',
+                'description' => 'Explorar y marcar con sonidos qué gusta más. El mapa no se guarda.',
+                'duration_minutes' => 20,
+                'material' => null,
+                'supported_modes' => $modes,
+                'route_name' => 'games.body-map',
+                'is_available' => true,
+                'sort_order' => 11,
+            ],
+            [
+                'slug' => 'encuentra-el-punto',
+                'name' => 'Encuentra el punto',
+                'category' => 'sentidos',
+                'description' => 'Búsqueda a ciegas con temporizador.',
+                'duration_minutes' => 15,
+                'material' => 'venda',
+                'supported_modes' => $modes,
+                'route_name' => 'games.find-the-spot',
+                'is_available' => true,
+                'sort_order' => 12,
+            ],
+            [
+                'slug' => 'sin-manos',
+                'name' => 'Sin manos',
+                'category' => 'sentidos',
+                'description' => 'Retos solo con labios o cuerpo, si ambos lo aceptan.',
+                'duration_minutes' => 15,
+                'material' => null,
+                'supported_modes' => $modes,
+                'route_name' => 'games.no-hands',
+                'is_available' => true,
+                'sort_order' => 13,
             ],
             [
                 'slug' => 'masaje-guiado',
@@ -226,9 +282,9 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 25,
                 'material' => 'aceite',
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
-                'sort_order' => 10,
+                'route_name' => 'games.guided-massage',
+                'is_available' => true,
+                'sort_order' => 14,
             ],
             [
                 'slug' => 'cambio-de-roles',
@@ -240,7 +296,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 11,
+                'sort_order' => 15,
             ],
             [
                 'slug' => 'ordenes-suaves',
@@ -252,7 +308,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 12,
+                'sort_order' => 16,
             ],
             [
                 'slug' => 'preguntas-que-acercan',
@@ -264,19 +320,31 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => $modes,
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 13,
+                'sort_order' => 17,
+            ],
+            [
+                'slug' => 'lista-de-sies',
+                'name' => 'Lista de síes',
+                'category' => 'conexion',
+                'description' => 'Ambos marcan deseos; solo aparecen las coincidencias. Se borra al terminar.',
+                'duration_minutes' => 20,
+                'material' => null,
+                'supported_modes' => $modes,
+                'route_name' => 'games.yes-list',
+                'is_available' => true,
+                'sort_order' => 18,
             ],
             [
                 'slug' => 'cita-en-casa',
                 'name' => 'Cita en casa',
                 'category' => 'conexion',
-                'description' => 'Menú guiado de ambiente, conversación, juego y cierre.',
+                'description' => 'Menú guiado de 45 a 90 minutos: ambiente, conversación, juego y cierre.',
                 'duration_minutes' => 60,
                 'material' => null,
                 'supported_modes' => $modes,
-                'route_name' => null,
-                'is_available' => false,
-                'sort_order' => 14,
+                'route_name' => 'games.home-date',
+                'is_available' => true,
+                'sort_order' => 19,
             ],
             [
                 'slug' => 'sala-con-codigo',
@@ -288,7 +356,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => [PlayMode::TwoDevices->value],
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 15,
+                'sort_order' => 20,
             ],
             [
                 'slug' => 'retos-secretos',
@@ -300,7 +368,7 @@ class GameCatalogSeeder extends Seeder
                 'supported_modes' => [PlayMode::TwoDevices->value],
                 'route_name' => null,
                 'is_available' => false,
-                'sort_order' => 16,
+                'sort_order' => 21,
             ],
         ];
     }

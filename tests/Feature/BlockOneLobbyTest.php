@@ -37,11 +37,9 @@ class BlockOneLobbyTest extends TestCase
             ->assertSee(route('games.countdown'), false)
             ->assertSee(route('games.traffic-light'), false)
             ->assertSee('Elige tu carta')
-            ->assertSee('Ojos vendados')
             ->assertSee('No disponible');
 
-        $this->assertTrue(Game::query()->where('slug', 'ojos-vendados')->where('is_available', false)->exists());
-        $this->assertTrue(Game::query()->where('slug', 'cita-en-casa')->where('is_available', false)->exists());
+        $this->assertTrue(Game::query()->where('slug', 'elige-tu-carta')->where('is_available', false)->exists());
         $this->assertTrue(Game::query()->where('slug', 'sala-con-codigo')->where('is_available', false)->exists());
     }
 

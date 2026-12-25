@@ -63,6 +63,7 @@ class GameCatalog
                     $this->available('verdad-o-reto', 'Verdad o reto', 'Verdad íntima o reto físico, con salto libre.', 'games.truth-or-dare'),
                     $this->available('yo-nunca', 'Yo nunca', 'Revelaciones por turnos; quien dice yo sí elige mini-reto, sorbo o beso.', 'games.never-have-i-ever'),
                     $this->upcoming('elige-tu-carta', 'Elige tu carta', 'Tres cartas boca abajo; elegís una sin ver el texto.'),
+                    $this->available('caja-de-fantasias', 'Caja de fantasías', 'Cada uno escribe en el momento; solo se juega lo que ambos aceptan. El texto no se guarda.', 'games.fantasy-box'),
                 ],
             ],
             [
@@ -85,8 +86,11 @@ class GameCatalog
                 'slug' => 'sentidos',
                 'label' => 'Sentidos',
                 'games' => [
-                    $this->upcoming('ojos-vendados', 'Ojos vendados', 'Adivinar sabor, textura o zona, si ambos lo aceptáis.'),
-                    $this->upcoming('masaje-guiado', 'Masaje guiado', 'Pasos y minutos por zona, con consentimiento de cada una.'),
+                    $this->available('ojos-vendados', 'Ojos vendados', 'Adivinar sabor, textura o zona, si ambos lo aceptáis.', 'games.blindfold'),
+                    $this->available('mapa-del-cuerpo', 'Mapa del cuerpo', 'Explorar y marcar con sonidos qué gusta más. El mapa no se guarda.', 'games.body-map'),
+                    $this->available('encuentra-el-punto', 'Encuentra el punto', 'Búsqueda a ciegas con temporizador.', 'games.find-the-spot'),
+                    $this->available('sin-manos', 'Sin manos', 'Retos solo con labios o cuerpo, si ambos lo aceptan.', 'games.no-hands'),
+                    $this->available('masaje-guiado', 'Masaje guiado', 'Pasos y minutos por zona, con consentimiento de cada una.', 'games.guided-massage'),
                 ],
             ],
             [
@@ -102,7 +106,8 @@ class GameCatalog
                 'label' => 'Conexión',
                 'games' => [
                     $this->upcoming('preguntas-que-acercan', 'Preguntas que acercan', 'Conversación progresiva, de complicidad a deseo.'),
-                    $this->upcoming('cita-en-casa', 'Cita en casa', 'Menú guiado de ambiente, conversación, juego y cierre.'),
+                    $this->available('lista-de-sies', 'Lista de síes', 'Ambos marcan deseos; solo aparecen las coincidencias. Se borra al terminar.', 'games.yes-list'),
+                    $this->available('cita-en-casa', 'Cita en casa', 'Menú guiado de 45 a 90 minutos: ambiente, conversación, juego y cierre.', 'games.home-date'),
                 ],
             ],
             [

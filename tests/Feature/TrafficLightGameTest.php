@@ -54,8 +54,11 @@ class TrafficLightGameTest extends TestCase
 
         $component = Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(TrafficLightGame::class)
-            ->call('start', CardIntensity::Suave->value)
-            ->assertSee('Verde suave uno');
+            ->call('start', CardIntensity::Suave->value);
+
+        $green = Prompt::query()->findOrFail($component->get('currentPromptId'));
+        $this->assertContains($green->body, ['Verde suave uno', 'Verde suave dos']);
+        $component->assertSee($green->body);
 
         $this->travel(46)->seconds();
 
@@ -78,15 +81,18 @@ class TrafficLightGameTest extends TestCase
             'max_intensity' => CardIntensity::Suave->value,
         ]);
 
-        Livewire::withCookies([config('game.cookie_name') => $token])
+        $component = Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(TrafficLightGame::class)
             ->assertSee('Suave')
             ->assertDontSee('Intenso')
             ->call('start', CardIntensity::Intenso->value)
             ->assertSet('intensity', null)
             ->call('start', CardIntensity::Suave->value)
-            ->assertSee('Verde suave uno')
             ->assertDontSee('Verde intenso bloqueado');
+
+        $prompt = Prompt::query()->findOrFail($component->get('currentPromptId'));
+        $this->assertSame(CardIntensity::Suave, $prompt->intensity);
+        $component->assertSee($prompt->body);
     }
 
     public function test_prompts_tagged_with_a_rejected_limit_are_not_drawn(): void

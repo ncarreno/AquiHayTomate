@@ -68,15 +68,18 @@ class NeverHaveIEverGameTest extends TestCase
             'max_intensity' => CardIntensity::Suave->value,
         ]);
 
-        Livewire::withCookies([config('game.cookie_name') => $token])
+        $component = Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(NeverHaveIEverGame::class)
             ->assertSee('Suave')
             ->assertDontSee('Intenso')
             ->call('start', CardIntensity::Intenso->value)
             ->assertSet('intensity', null)
             ->call('start', CardIntensity::Suave->value)
-            ->assertSee('Yo nunca suave permitido.')
             ->assertDontSee('Yo nunca intenso bloqueado.');
+
+        $prompt = Prompt::query()->findOrFail($component->get('currentPromptId'));
+        $this->assertSame(CardIntensity::Suave, $prompt->intensity);
+        $component->assertSee($prompt->body);
     }
 
     public function test_statements_tagged_with_a_rejected_limit_are_not_drawn(): void

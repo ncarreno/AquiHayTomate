@@ -55,8 +55,11 @@ class CountdownGameTest extends TestCase
         $component = Livewire::withCookies([config('game.cookie_name') => $token])
             ->test(CountdownGame::class)
             ->call('chooseIntensity', CardIntensity::Suave->value)
-            ->call('start', 1)
-            ->assertSee('Caricia suave uno');
+            ->call('start', 1);
+
+        $activity = Prompt::query()->findOrFail($component->get('activityPromptId'));
+        $this->assertContains($activity->body, ['Caricia suave uno', 'Caricia suave dos']);
+        $component->assertSee($activity->body);
 
         $this->travel(61)->seconds();
 
