@@ -3,10 +3,13 @@
 namespace App\Livewire;
 
 use App\Enums\CardIntensity;
+use App\Models\AccessPass;
 use App\Models\Card;
 use App\Support\PassCookie;
+use App\Support\PlaySession;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -27,18 +30,35 @@ class CardGame extends Component
 
     public bool $finished = false;
 
-    public function boot(PassCookie $passCookie): void
+    public function boot(PassCookie $passCookie, PlaySession $playSession): void
     {
-        if ($passCookie->current(request()) === null) {
+        $pass = $passCookie->current(request());
+
+        if ($pass === null) {
             abort(403, 'Tu pase de 24 horas no está activo.');
+        }
+
+        if (! $playSession->isReady($pass)) {
+            abort(403, 'Completad el consentimiento antes de jugar.');
         }
     }
 
-    public function start(string $intensity): void
+    #[On('play-session-updated')]
+    public function refreshFromSession(): void
     {
-        $level = CardIntensity::tryFrom($intensity);
+        // Re-render so pause and discrete mode hide the current card.
+    }
 
-        if ($level === null) {
+    public function start(string $intensity, PlaySession $playSession): void
+    {
+        if ($this->sessionBlocksPlay($playSession)) {
+            return;
+        }
+
+        $level = CardIntensity::tryFrom($intensity);
+        $maximum = $playSession->maxIntensity();
+
+        if ($level === null || $maximum === null || ! $level->isAllowedBy($maximum)) {
             return;
         }
 
@@ -61,9 +81,9 @@ class CardGame extends Component
         $this->draw();
     }
 
-    public function complete(): void
+    public function complete(PlaySession $playSession): void
     {
-        if ($this->currentCardId === null) {
+        if ($this->sessionBlocksPlay($playSession) || $this->currentCardId === null) {
             return;
         }
 
@@ -71,9 +91,9 @@ class CardGame extends Component
         $this->draw();
     }
 
-    public function skip(): void
+    public function skip(PlaySession $playSession): void
     {
-        if ($this->currentCardId === null) {
+        if ($this->sessionBlocksPlay($playSession) || $this->currentCardId === null) {
             return;
         }
 
@@ -95,12 +115,18 @@ class CardGame extends Component
         return Card::query()->find($this->currentCardId);
     }
 
-    public function render(): View
+    public function render(PlaySession $playSession): View
     {
+        $maximum = $playSession->maxIntensity() ?? CardIntensity::Suave;
+        $blocked = $this->sessionBlocksPlay($playSession);
+
         return view('livewire.card-game', [
-            'card' => $this->currentCard(),
-            'levels' => CardIntensity::cases(),
+            'card' => $blocked ? null : $this->currentCard(),
+            'levels' => CardIntensity::upTo($maximum),
             'remainingCount' => count($this->remainingIds) + ($this->currentCardId === null ? 0 : 1),
+            'paused' => $playSession->isPaused(),
+            'discrete' => $playSession->isDiscrete(),
+            'sessionBlocked' => $blocked,
         ]);
     }
 
@@ -117,5 +143,16 @@ class CardGame extends Component
 
         $this->currentCardId = $nextId;
         $this->finished = false;
+    }
+
+    private function sessionBlocksPlay(PlaySession $playSession): bool
+    {
+        $pass = request()->attributes->get('access_pass');
+
+        if (! $pass instanceof AccessPass) {
+            $pass = app(PassCookie::class)->current(request());
+        }
+
+        return $playSession->isPaused($pass) || $playSession->isDiscrete($pass);
     }
 }

@@ -26,6 +26,9 @@
             </header>
 
             <main class="flex flex-1 flex-col">
+                @if (request()->routeIs('games.*'))
+                    <livewire:session-controls />
+                @endif
                 {{ $slot }}
             </main>
         </div>

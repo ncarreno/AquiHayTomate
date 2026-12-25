@@ -6,9 +6,12 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LobbyController;
 use App\Http\Controllers\PassResumeController;
+use App\Http\Controllers\PlaySessionController;
 use App\Http\Middleware\EnsureActivePass;
 use App\Http\Middleware\EnsureAgeVerified;
+use App\Http\Middleware\EnsurePlaySession;
 use App\Livewire\CardGame;
+use App\Livewire\SessionConsent;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/edad', [AgeGateController::class, 'show'])->name('age-gate.show');
@@ -33,6 +36,11 @@ Route::middleware(EnsureAgeVerified::class)->group(function (): void {
 
     Route::middleware(EnsureActivePass::class)->group(function (): void {
         Route::get('/jugar', LobbyController::class)->name('lobby');
-        Route::livewire('/jugar/cartas', CardGame::class)->name('games.cards');
+        Route::livewire('/jugar/consentimiento', SessionConsent::class)->name('session.consent');
+        Route::post('/jugar/sesion/cerrar', [PlaySessionController::class, 'destroy'])->name('session.destroy');
+
+        Route::middleware(EnsurePlaySession::class)->group(function (): void {
+            Route::livewire('/jugar/cartas', CardGame::class)->name('games.cards');
+        });
     });
 });

@@ -34,6 +34,20 @@ class AccessPass extends Model
         return $this->expires_at->isFuture();
     }
 
+    public function remainingLabel(): string
+    {
+        $seconds = max(0, $this->expires_at->getTimestamp() - now()->getTimestamp());
+        $minutes = intdiv($seconds, 60);
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+
+        if ($hours > 0) {
+            return "Os quedan {$hours} h {$rest} min";
+        }
+
+        return "Os quedan {$rest} min";
+    }
+
     /**
      * @param  Builder<AccessPass>  $query
      * @return Builder<AccessPass>

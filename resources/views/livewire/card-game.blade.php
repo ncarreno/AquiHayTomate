@@ -1,5 +1,9 @@
-<div class="flex flex-1 flex-col">
-    @if ($intensity === null)
+<div class="flex flex-1 flex-col" data-game-stage>
+    @if ($discrete)
+        {{-- El modo discreto oculta por completo el contenido de juego. --}}
+    @elseif ($paused)
+        <p class="sr-only">La partida está en pausa.</p>
+    @elseif ($intensity === null)
         <p class="text-sm uppercase tracking-[0.2em] text-tomato">Cartas de Tomate</p>
         <h1 class="mt-3 text-3xl font-semibold">Elegid la intensidad</h1>
         <p class="mt-3 text-cream/70">Cualquiera puede saltar una carta. El consentimiento manda.</p>

@@ -12,4 +12,16 @@ return [
 
     'age_session_key' => 'age_verified',
 
+    'play_session_key' => 'play_session',
+
+    'limits' => [
+        'besos' => 'Besos y caricias',
+        'masaje' => 'Masaje',
+        'venda' => 'Ojos vendados',
+        'roles' => 'Juego de roles entre adultos',
+        'ordenes' => 'Órdenes suaves, siempre se puede parar',
+        'conversacion' => 'Conversación íntima',
+        'distancia' => 'Juego a distancia',
+    ],
+
 ];
