@@ -116,8 +116,10 @@ class GameCatalog
                 'slug' => 'a-distancia',
                 'label' => 'A distancia',
                 'games' => [
-                    $this->upcoming('sala-con-codigo', 'Sala con código', 'Cada uno ve su pantalla; la app sincroniza el turno.'),
-                    $this->upcoming('retos-secretos', 'Retos secretos', 'Uno recibe la instrucción y el otro no, hasta revelarla.'),
+                    $this->available('sala-con-codigo', 'Sala con código', 'Cada uno ve su pantalla; la app sincroniza el turno.', 'rooms.lobby'),
+                    $this->available('retos-secretos', 'Retos secretos', 'Uno recibe la instrucción y el otro no, hasta revelarla.', 'games.secret-challenges'),
+                    $this->available('mensaje-sellado', 'Mensaje sellado', 'Se escribe un deseo y se abre cuando ambos pulsáis.', 'games.sealed-message'),
+                    $this->available('videollamada-acompanada', 'Videollamada acompañada', 'La app solo marca tiempos y cartas; no graba nada.', 'games.accompanied-call'),
                 ],
             ],
         ];

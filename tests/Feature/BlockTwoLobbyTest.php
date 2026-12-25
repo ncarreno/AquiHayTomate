@@ -33,6 +33,7 @@ class BlockTwoLobbyTest extends TestCase
             ->assertSee(route('games.yes-list'), false)
             ->assertSee(route('games.home-date'), false)
             ->assertSee('Sala con código')
+            ->assertSee('Preguntas que acercan')
             ->assertSee('No disponible');
 
         $this->assertTrue(Game::query()->where('slug', 'ojos-vendados')->where('is_available', true)->exists());
@@ -43,7 +44,7 @@ class BlockTwoLobbyTest extends TestCase
         $this->assertTrue(Game::query()->where('slug', 'caja-de-fantasias')->where('is_available', true)->exists());
         $this->assertTrue(Game::query()->where('slug', 'lista-de-sies')->where('is_available', true)->exists());
         $this->assertTrue(Game::query()->where('slug', 'cita-en-casa')->where('is_available', true)->exists());
-        $this->assertTrue(Game::query()->where('slug', 'sala-con-codigo')->where('is_available', false)->exists());
-        $this->assertTrue(Game::query()->where('slug', 'retos-secretos')->where('is_available', false)->exists());
+        $this->assertTrue(Game::query()->where('slug', 'sala-con-codigo')->where('is_available', true)->exists());
+        $this->assertTrue(Game::query()->where('slug', 'retos-secretos')->where('is_available', true)->exists());
     }
 }

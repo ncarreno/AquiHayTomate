@@ -39,8 +39,11 @@
             </p>
             @if ($playSession->mode($pass) === \App\Enums\PlayMode::TwoDevices)
                 <p class="mt-2 text-cream/70">
-                    El modo de dos móviles está preparado. Las salas con código llegarán más adelante; mientras tanto podéis jugar en este dispositivo.
+                    El modo de dos móviles está preparado. Cread una sala o uníos con el código de la otra persona.
                 </p>
+                <a href="{{ route('rooms.lobby') }}" class="mt-3 inline-flex rounded-full bg-tomato px-4 py-2 text-sm font-semibold text-white">
+                    Abrir la sala
+                </a>
             @endif
             <div class="mt-4 flex flex-wrap gap-3">
                 <a href="{{ route('session.consent') }}" class="text-cream/70 underline-offset-4 hover:underline">Cambiar consentimiento</a>

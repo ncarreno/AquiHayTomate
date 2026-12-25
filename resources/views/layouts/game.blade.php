@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="theme-color" content="#1c1210">
         <meta name="robots" content="noindex,nofollow">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ app(\App\Support\PlaySession::class)->isDiscrete() ? 'Notas' : ($title ?? config('app.name')) }}</title>
 
@@ -17,7 +18,7 @@
     </head>
     <body class="min-h-screen bg-ink text-cream antialiased">
         <div class="mx-auto flex min-h-screen w-full max-w-lg flex-col px-5 py-6">
-            @unless (request()->routeIs('games.*'))
+            @unless (request()->routeIs('games.*') || (request()->routeIs('rooms.*') && app(\App\Support\PlaySession::class)->isReady()))
                 <header class="mb-8 flex items-center justify-between gap-4">
                     <a href="{{ route('lobby') }}" class="flex items-center gap-2 text-sm font-semibold tracking-wide">
                         <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-tomato text-base">●</span>
@@ -28,7 +29,7 @@
             @endunless
 
             <main class="flex flex-1 flex-col">
-                @if (request()->routeIs('games.*'))
+                @if ((request()->routeIs('games.*') || request()->routeIs('rooms.*')) && app(\App\Support\PlaySession::class)->isReady())
                     <livewire:session-controls />
                 @endif
                 {{ $slot }}

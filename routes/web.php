@@ -10,6 +10,8 @@ use App\Http\Controllers\PlaySessionController;
 use App\Http\Middleware\EnsureActivePass;
 use App\Http\Middleware\EnsureAgeVerified;
 use App\Http\Middleware\EnsurePlaySession;
+use App\Http\Middleware\EnsureRoomMembership;
+use App\Livewire\AccompaniedCallGame;
 use App\Livewire\BlindfoldGame;
 use App\Livewire\BodyMapGame;
 use App\Livewire\CardGame;
@@ -23,6 +25,9 @@ use App\Livewire\NeverHaveIEverGame;
 use App\Livewire\NoHandsGame;
 use App\Livewire\PairedReadingGame;
 use App\Livewire\RoleSwapGame;
+use App\Livewire\RoomLobby;
+use App\Livewire\SealedMessageGame;
+use App\Livewire\SecretChallengesGame;
 use App\Livewire\SessionConsent;
 use App\Livewire\ShortScenesGame;
 use App\Livewire\SoftOrdersGame;
@@ -56,6 +61,7 @@ Route::middleware(EnsureAgeVerified::class)->group(function (): void {
         Route::get('/jugar', LobbyController::class)->name('lobby');
         Route::livewire('/jugar/consentimiento', SessionConsent::class)->name('session.consent');
         Route::post('/jugar/sesion/cerrar', [PlaySessionController::class, 'destroy'])->name('session.destroy');
+        Route::livewire('/jugar/sala', RoomLobby::class)->name('rooms.lobby');
 
         Route::middleware(EnsurePlaySession::class)->group(function (): void {
             Route::livewire('/jugar/cartas', CardGame::class)->name('games.cards');
@@ -77,6 +83,12 @@ Route::middleware(EnsureAgeVerified::class)->group(function (): void {
             Route::livewire('/jugar/ordenes-suaves', SoftOrdersGame::class)->name('games.soft-orders');
             Route::livewire('/jugar/escenas-cortas', ShortScenesGame::class)->name('games.short-scenes');
             Route::livewire('/jugar/lectura-a-dos', PairedReadingGame::class)->name('games.paired-reading');
+
+            Route::middleware(EnsureRoomMembership::class)->group(function (): void {
+                Route::livewire('/jugar/retos-secretos', SecretChallengesGame::class)->name('games.secret-challenges');
+                Route::livewire('/jugar/mensaje-sellado', SealedMessageGame::class)->name('games.sealed-message');
+                Route::livewire('/jugar/videollamada-acompanada', AccompaniedCallGame::class)->name('games.accompanied-call');
+            });
         });
     });
 });

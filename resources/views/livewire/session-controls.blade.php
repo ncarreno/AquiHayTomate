@@ -1,4 +1,4 @@
-<div>
+<div @if ($inRoom ?? false) wire:poll.2s @endif>
     @if ($discrete)
         <div class="fixed inset-0 z-50 flex flex-col bg-[#f4f1ea] px-5 py-8 text-[#2b2b2b]" data-discrete-screen role="dialog" aria-modal="true" aria-label="Notas">
             <p class="text-xs uppercase tracking-[0.2em] text-[#8a8178]">Notas</p>

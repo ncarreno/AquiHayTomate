@@ -10,6 +10,7 @@ use App\Support\BlockOneCatalog;
 use App\Support\BlockThreeCatalog;
 use App\Support\BlockTwoCatalog;
 use App\Support\TomatoCardCatalog;
+use App\Support\TwoDevicesCatalog;
 use Illuminate\Database\Seeder;
 
 class GameCatalogSeeder extends Seeder
@@ -68,6 +69,7 @@ class GameCatalogSeeder extends Seeder
         $this->seedCatalog(app(BlockOneCatalog::class)->games());
         $this->seedCatalog(app(BlockTwoCatalog::class)->games());
         $this->seedCatalog(app(BlockThreeCatalog::class)->games());
+        $this->seedCatalog(app(TwoDevicesCatalog::class)->games());
     }
 
     /**
@@ -380,8 +382,8 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 30,
                 'material' => null,
                 'supported_modes' => [PlayMode::TwoDevices->value],
-                'route_name' => null,
-                'is_available' => false,
+                'route_name' => 'rooms.lobby',
+                'is_available' => true,
                 'sort_order' => 22,
             ],
             [
@@ -392,9 +394,33 @@ class GameCatalogSeeder extends Seeder
                 'duration_minutes' => 20,
                 'material' => null,
                 'supported_modes' => [PlayMode::TwoDevices->value],
-                'route_name' => null,
-                'is_available' => false,
+                'route_name' => 'games.secret-challenges',
+                'is_available' => true,
                 'sort_order' => 23,
+            ],
+            [
+                'slug' => 'mensaje-sellado',
+                'name' => 'Mensaje sellado',
+                'category' => 'a-distancia',
+                'description' => 'Se escribe un deseo y se abre cuando ambos pulsáis.',
+                'duration_minutes' => 15,
+                'material' => null,
+                'supported_modes' => [PlayMode::TwoDevices->value],
+                'route_name' => 'games.sealed-message',
+                'is_available' => true,
+                'sort_order' => 24,
+            ],
+            [
+                'slug' => 'videollamada-acompanada',
+                'name' => 'Videollamada acompañada',
+                'category' => 'a-distancia',
+                'description' => 'La app solo marca tiempos y cartas; no graba nada.',
+                'duration_minutes' => 20,
+                'material' => null,
+                'supported_modes' => [PlayMode::TwoDevices->value],
+                'route_name' => 'games.accompanied-call',
+                'is_available' => true,
+                'sort_order' => 25,
             ],
         ];
     }

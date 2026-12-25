@@ -33,14 +33,16 @@ class BlockThreeLobbyTest extends TestCase
             ->assertSee('Escenas cortas')
             ->assertSee('Lectura a dos')
             ->assertSee('Sala con código')
+            ->assertSee(route('rooms.lobby'), false)
+            ->assertSee('Preguntas que acercan')
             ->assertSee('No disponible');
 
         $this->assertTrue(Game::query()->where('slug', 'cambio-de-roles')->where('is_available', true)->exists());
         $this->assertTrue(Game::query()->where('slug', 'ordenes-suaves')->where('is_available', true)->exists());
         $this->assertTrue(Game::query()->where('slug', 'escenas-cortas')->where('is_available', true)->exists());
         $this->assertTrue(Game::query()->where('slug', 'lectura-a-dos')->where('is_available', true)->exists());
-        $this->assertTrue(Game::query()->where('slug', 'sala-con-codigo')->where('is_available', false)->exists());
-        $this->assertTrue(Game::query()->where('slug', 'retos-secretos')->where('is_available', false)->exists());
+        $this->assertTrue(Game::query()->where('slug', 'sala-con-codigo')->where('is_available', true)->exists());
+        $this->assertTrue(Game::query()->where('slug', 'retos-secretos')->where('is_available', true)->exists());
         $this->assertTrue(Game::query()->where('slug', 'preguntas-que-acercan')->where('is_available', false)->exists());
     }
 }

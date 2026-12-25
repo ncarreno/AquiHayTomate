@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Support\PassCookie;
 use App\Support\PlaySession;
+use App\Support\RoomLounge;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -22,15 +23,27 @@ class SessionControls extends Component
         }
     }
 
-    public function pause(PlaySession $playSession): void
+    public function pause(PlaySession $playSession, RoomLounge $roomLounge): void
     {
         $playSession->pause();
+        $room = $roomLounge->current();
+
+        if ($room !== null) {
+            $roomLounge->pause($room);
+        }
+
         $this->dispatch('play-session-updated');
     }
 
-    public function resume(PlaySession $playSession): void
+    public function resume(PlaySession $playSession, RoomLounge $roomLounge): void
     {
         $playSession->resume();
+        $room = $roomLounge->current();
+
+        if ($room !== null) {
+            $roomLounge->resume($room);
+        }
+
         $this->dispatch('play-session-updated');
     }
 
@@ -48,14 +61,17 @@ class SessionControls extends Component
         $this->js('document.title = window.__gameTitle || document.title');
     }
 
-    public function render(PlaySession $playSession): View
+    public function render(PlaySession $playSession, RoomLounge $roomLounge): View
     {
+        $room = $roomLounge->current();
+
         return view('livewire.session-controls', [
             'safeword' => $playSession->safeword(),
-            'paused' => $playSession->isPaused(),
+            'paused' => $playSession->isPaused() || ($room !== null && $roomLounge->isPaused($room)),
             'discrete' => $playSession->isDiscrete(),
             'partnerOne' => $playSession->partnerOne(),
             'partnerTwo' => $playSession->partnerTwo(),
+            'inRoom' => $room !== null,
         ]);
     }
 }

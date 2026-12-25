@@ -14,6 +14,8 @@ return [
 
     'play_session_key' => 'play_session',
 
+    'room_membership_key' => 'room_membership',
+
     'limits' => [
         'besos' => 'Besos y caricias',
         'masaje' => 'Masaje',
