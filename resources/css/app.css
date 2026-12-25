@@ -13,8 +13,3 @@
     --color-cream: #f6efe6;
     --color-blush: #f3d2c4;
 }
-
-body:has([data-discrete-screen]) header,
-body:has([data-discrete-screen]) [data-game-stage] {
-    display: none !important;
-}

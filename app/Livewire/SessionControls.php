@@ -38,14 +38,14 @@ class SessionControls extends Component
     {
         $playSession->hide();
         $this->dispatch('play-session-updated');
-        $this->js("document.title = 'Notas'; document.querySelector('header')?.setAttribute('inert', ''); document.querySelector('header')?.setAttribute('aria-hidden', 'true');");
+        $this->js("document.title = 'Notas'");
     }
 
     public function reveal(PlaySession $playSession): void
     {
         $playSession->reveal();
         $this->dispatch('play-session-updated');
-        $this->js("document.title = 'Cartas de Tomate'; document.querySelector('header')?.removeAttribute('inert'); document.querySelector('header')?.removeAttribute('aria-hidden');");
+        $this->js("document.title = 'Cartas de Tomate'");
     }
 
     public function render(PlaySession $playSession): View

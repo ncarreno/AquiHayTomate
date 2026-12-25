@@ -18,12 +18,15 @@
                 Listo
             </button>
         </div>
-        <script>
-            document.title = 'Notas';
-            document.querySelector('header')?.setAttribute('inert', '');
-            document.querySelector('header')?.setAttribute('aria-hidden', 'true');
-        </script>
     @else
+        <header class="mb-8 flex items-center justify-between gap-4">
+            <a href="{{ route('lobby') }}" class="flex items-center gap-2 text-sm font-semibold tracking-wide">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-tomato text-base">●</span>
+                {{ config('app.name') }}
+            </a>
+            <span class="rounded-full border border-cream/15 px-3 py-1 text-xs text-cream/70">+18</span>
+        </header>
+
         <div class="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-cream/10 bg-white/5 px-4 py-3">
             <div>
                 <p class="text-[11px] uppercase tracking-[0.18em] text-cream/50">Palabra de seguridad</p>
@@ -79,9 +82,5 @@
                 </div>
             </div>
         @endif
-        <script>
-            document.querySelector('header')?.removeAttribute('inert');
-            document.querySelector('header')?.removeAttribute('aria-hidden');
-        </script>
     @endif
 </div>

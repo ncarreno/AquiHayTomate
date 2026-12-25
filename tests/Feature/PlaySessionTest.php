@@ -74,6 +74,34 @@ class PlaySessionTest extends TestCase
             ->assertDontSee('Palabra de seguridad');
     }
 
+    public function test_discrete_mode_page_html_omits_game_header_titles_and_card_text(): void
+    {
+        $token = 'discrete-html-token-abcdefghijklmnopqrstuvwxy';
+        $pass = AccessPass::factory()->withPlainToken($token)->create();
+        $card = Card::factory()->intensity(CardIntensity::Suave)->create([
+            'body' => 'Texto de carta que no debe quedar en el HTML discreto.',
+        ]);
+
+        $this->confirmAge()
+            ->withCookie(config('game.cookie_name'), $token);
+        $this->startPlaySession($pass, [
+            'safeword' => 'limon',
+            'discrete' => true,
+        ]);
+
+        $this->get(route('games.cards'))
+            ->assertOk()
+            ->assertSee('Lista de la compra')
+            ->assertSee('Notas')
+            ->assertDontSee(config('app.name'))
+            ->assertDontSee('+18')
+            ->assertDontSee('Cartas de Tomate')
+            ->assertDontSee('Palabra de seguridad')
+            ->assertDontSee('limon')
+            ->assertDontSee($card->body)
+            ->assertDontSee('Elegid la intensidad');
+    }
+
     public function test_expired_pass_cannot_continue_the_game(): void
     {
         $token = 'play-expired-token-abcdefghijklmnopqrstuvwxyz';
