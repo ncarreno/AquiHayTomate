@@ -14,6 +14,18 @@ class DeckEngine
 {
     public const TOMATO_CARDS_SLUG = 'cartas-de-tomate';
 
+    public const TRUTH_OR_DARE_SLUG = 'verdad-o-reto';
+
+    public const NEVER_HAVE_I_EVER_SLUG = 'yo-nunca';
+
+    public const TOMATO_DICE_SLUG = 'dados-de-tomate';
+
+    public const DESIRE_ROULETTE_SLUG = 'ruleta-de-deseos';
+
+    public const COUNTDOWN_SLUG = 'cuenta-atras';
+
+    public const TRAFFIC_LIGHT_SLUG = 'semaforo';
+
     public function gameBySlug(string $slug): ?Game
     {
         return Game::query()->where('slug', $slug)->first();
@@ -63,6 +75,28 @@ class DeckEngine
             ->map(fn (mixed $id): int => (int) $id)
             ->values()
             ->all();
+    }
+
+    /**
+     * @param  list<int>  $excludedIds
+     */
+    public function drawRandomPrompt(
+        Game $game,
+        CardIntensity $level,
+        PlaySession $playSession,
+        ?GameDeck $deck = null,
+        array $excludedIds = [],
+    ): ?Prompt {
+        $ids = array_values(array_filter(
+            $this->shuffledPromptIds($game, $level, $playSession, $deck),
+            fn (int $id): bool => ! in_array($id, $excludedIds, true),
+        ));
+
+        if ($ids === []) {
+            return null;
+        }
+
+        return Prompt::query()->find($ids[0]);
     }
 
     public function promptIsPlayable(Prompt $prompt, PlaySession $playSession): bool

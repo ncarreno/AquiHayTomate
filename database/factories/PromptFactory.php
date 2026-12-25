@@ -64,6 +64,14 @@ class PromptFactory extends Factory
         ]);
     }
 
+    public function forDeck(GameDeck $deck): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'game_id' => $deck->game_id,
+            'game_deck_id' => $deck->id,
+        ]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn (array $attributes): array => [

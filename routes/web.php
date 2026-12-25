@@ -11,7 +11,13 @@ use App\Http\Middleware\EnsureActivePass;
 use App\Http\Middleware\EnsureAgeVerified;
 use App\Http\Middleware\EnsurePlaySession;
 use App\Livewire\CardGame;
+use App\Livewire\CountdownGame;
+use App\Livewire\DesireRouletteGame;
+use App\Livewire\NeverHaveIEverGame;
 use App\Livewire\SessionConsent;
+use App\Livewire\TomatoDiceGame;
+use App\Livewire\TrafficLightGame;
+use App\Livewire\TruthOrDareGame;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/edad', [AgeGateController::class, 'show'])->name('age-gate.show');
@@ -41,6 +47,12 @@ Route::middleware(EnsureAgeVerified::class)->group(function (): void {
 
         Route::middleware(EnsurePlaySession::class)->group(function (): void {
             Route::livewire('/jugar/cartas', CardGame::class)->name('games.cards');
+            Route::livewire('/jugar/verdad-o-reto', TruthOrDareGame::class)->name('games.truth-or-dare');
+            Route::livewire('/jugar/yo-nunca', NeverHaveIEverGame::class)->name('games.never-have-i-ever');
+            Route::livewire('/jugar/dados', TomatoDiceGame::class)->name('games.dice');
+            Route::livewire('/jugar/ruleta', DesireRouletteGame::class)->name('games.roulette');
+            Route::livewire('/jugar/cuenta-atras', CountdownGame::class)->name('games.countdown');
+            Route::livewire('/jugar/semaforo', TrafficLightGame::class)->name('games.traffic-light');
         });
     });
 });

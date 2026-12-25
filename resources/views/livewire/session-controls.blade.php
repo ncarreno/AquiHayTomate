@@ -41,7 +41,7 @@
                 <button
                     type="button"
                     wire:click="pause"
-                    class="rounded-full border border-cream/20 px-3 py-1.5 text-xs font-semibold"
+                    class="rounded-full border border-cream/20 px-3 py-2 text-xs font-semibold"
                 >
                     Pausa
                 </button>
