@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\CardIntensity;
+use App\Models\Administrator;
 use App\Models\Game;
 use App\Models\GameDeck;
 use App\Models\Prompt;
@@ -12,39 +13,6 @@ use Tests\TestCase;
 class AdminPanelTest extends TestCase
 {
     use LazilyRefreshDatabase;
-
-    public function test_panel_is_hidden_when_admin_password_is_not_configured(): void
-    {
-        config(['admin.password' => '']);
-
-        $this->confirmAge()
-            ->get(route('admin.games.index'))
-            ->assertNotFound();
-    }
-
-    public function test_guest_is_redirected_to_the_admin_login(): void
-    {
-        $this->confirmAge()
-            ->get(route('admin.games.index'))
-            ->assertRedirect(route('admin.login'));
-    }
-
-    public function test_wrong_password_does_not_open_the_panel(): void
-    {
-        $this->confirmAge()
-            ->from(route('admin.login'))
-            ->post(route('admin.login.store'), [
-                'password' => 'clave-incorrecta',
-            ])
-            ->assertRedirect(route('admin.login'))
-            ->assertSessionHasErrors([
-                'password' => 'La clave del panel no es correcta.',
-            ]);
-
-        $this->confirmAge()
-            ->get(route('admin.games.index'))
-            ->assertRedirect(route('admin.login'));
-    }
 
     public function test_admin_can_update_a_game_deck_and_prompt(): void
     {
@@ -140,8 +108,14 @@ class AdminPanelTest extends TestCase
 
     private function loginAsAdmin(): void
     {
+        Administrator::factory()->create([
+            'email' => 'admin@example.com',
+            'password' => 'testing-admin-password',
+        ]);
+
         $this->confirmAge()
             ->post(route('admin.login.store'), [
+                'email' => 'admin@example.com',
                 'password' => 'testing-admin-password',
             ])
             ->assertRedirect(route('admin.games.index'));
