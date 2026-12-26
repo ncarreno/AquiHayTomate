@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Administrator;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
@@ -42,11 +43,16 @@ class RateLimitTest extends TestCase
 
     public function test_admin_login_is_rate_limited(): void
     {
+        Administrator::factory()->create([
+            'email' => 'admin@example.com',
+        ]);
+
         $this->confirmAge();
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->from(route('admin.login'))
                 ->post(route('admin.login.store'), [
+                    'email' => 'admin@example.com',
                     'password' => 'clave-incorrecta',
                 ]);
         }
@@ -54,6 +60,7 @@ class RateLimitTest extends TestCase
         $this->confirmAge()
             ->from(route('admin.login'))
             ->post(route('admin.login.store'), [
+                'email' => 'admin@example.com',
                 'password' => 'clave-incorrecta',
             ])
             ->assertStatus(429);

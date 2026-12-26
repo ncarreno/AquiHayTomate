@@ -16,11 +16,19 @@
     <body class="min-h-screen bg-ink text-cream antialiased">
         <div class="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-5 py-6">
             <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
-                <a href="{{ route('admin.games.index') }}" class="text-sm font-semibold tracking-wide">Panel interno</a>
-                <form method="POST" action="{{ route('admin.logout') }}">
-                    @csrf
-                    <button type="submit" class="text-sm text-cream/70 underline-offset-4 hover:underline">Salir</button>
-                </form>
+                <div class="flex flex-wrap items-center gap-4">
+                    <a href="{{ route('admin.games.index') }}" class="text-sm font-semibold tracking-wide">Panel interno</a>
+                    <a href="{{ route('admin.administrators.index') }}" class="text-sm text-cream/70 underline-offset-4 hover:underline">Administradores</a>
+                </div>
+                <div class="flex flex-wrap items-center gap-4">
+                    @if (auth('admin')->user())
+                        <span class="text-sm text-cream/60">{{ auth('admin')->user()->name }}</span>
+                    @endif
+                    <form method="POST" action="{{ route('admin.logout') }}">
+                        @csrf
+                        <button type="submit" class="text-sm text-cream/70 underline-offset-4 hover:underline">Salir</button>
+                    </form>
+                </div>
             </header>
             <main class="flex flex-1 flex-col">
                 @if (session('status'))

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdministratorController as AdminAdministratorController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\GameDeckController as AdminGameDeckController;
@@ -110,6 +111,10 @@ Route::middleware(EnsureAgeVerified::class)->group(function (): void {
             Route::post('/juegos/{game}/mazos/{deck}/cartas', [AdminPromptController::class, 'store'])->name('prompts.store');
             Route::get('/juegos/{game}/mazos/{deck}/cartas/{prompt}', [AdminPromptController::class, 'edit'])->name('prompts.edit');
             Route::put('/juegos/{game}/mazos/{deck}/cartas/{prompt}', [AdminPromptController::class, 'update'])->name('prompts.update');
+
+            Route::get('/administradores', [AdminAdministratorController::class, 'index'])->name('administrators.index');
+            Route::get('/administradores/nuevo', [AdminAdministratorController::class, 'create'])->name('administrators.create');
+            Route::post('/administradores', [AdminAdministratorController::class, 'store'])->name('administrators.store');
         });
     });
 

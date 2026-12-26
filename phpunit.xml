@@ -40,7 +40,6 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="PAYMENT_DRIVER" value="fake"/>
         <env name="APP_LOCALE" value="es"/>
-        <env name="ADMIN_PASSWORD" value="testing-admin-password"/>
         <env name="LOG_CHANNEL" value="single"/>
     </php>
 </phpunit>

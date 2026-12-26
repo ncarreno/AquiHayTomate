@@ -2,25 +2,24 @@
 
 namespace App\Http\Middleware;
 
-use App\Support\AdminAuth;
+use App\Models\Administrator;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAdminAuthenticated
 {
-    public function __construct(private AdminAuth $adminAuth) {}
-
     /**
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $this->adminAuth->enabled()) {
+        if (! Administrator::panelIsOpen()) {
             abort(404);
         }
 
-        if ($this->adminAuth->check()) {
+        if (Auth::guard('admin')->check()) {
             return $next($request);
         }
 
